@@ -3,7 +3,7 @@
   "screens": {
     "orbitals": "Orbitals",
     "superposition": "Superposition",
-    "angularMomentum": "Angular Momentum",
+    "angularMomentum": "Momento angular",
     "zeeman": "Zeeman",
     "oscillator": "3D Oscillator"
   },
