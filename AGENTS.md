@@ -81,11 +81,7 @@ Each screen ships PDOM names, a `*ScreenSummaryContent`, and a `*KeyboardHelpCon
   from `QuantumAtom3DColors.ts`.
 
 - `src/common/gpu/`: GPU-only state, as in FluidDynamics.
-- `memory-leak:OrbitalReadoutPanel` — panel Text nodes retain via sim-lifetime StringManager Properties after dispose.
-- `memory-leak:OrbitalsControlPanel` — panel chrome / NumberControl retain via StringManager and model Properties after dispose.
-- `memory-leak:RadialDistributionChartNode` — chart axis Text / TickLabelSet retain via StringManager Properties after dispose.
 - `memory-leak:RecoverableOrbitalRenderer` — WebGPU recoverable wrapper; needs a live WebGpuContext.
-- `memory-leak:SliceHeatmapNode` — canvas slice heatmap with heavy sampler wiring; not exercised under happy-dom.
 - `memory-leak:WebGpuOrbitalRenderer` — WebGPU renderer; needs a live WebGpuContext.
 
 ## Testing

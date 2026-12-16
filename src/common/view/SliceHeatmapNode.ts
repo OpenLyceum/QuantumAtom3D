@@ -14,7 +14,7 @@ import { SLICE_HEATMAP_NODE_SETTINGS } from "../../QuantumAtom3DConstants.js";
  * where nodal surfaces cut the plane.
  */
 
-import { Multilink, type TReadOnlyProperty, type UnknownMultilink } from "scenerystack/axon";
+import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
 import { Bounds2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { ModelViewTransform2 } from "scenerystack/phetcommon";
@@ -94,8 +94,7 @@ class HeatmapCanvasNode extends CanvasNode {
 }
 
 export class SliceHeatmapNode extends Node {
-  private readonly multilink: UnknownMultilink;
-  private readonly nodesMultilink: UnknownMultilink;
+  private readonly disposeSliceHeatmapNode: () => void;
 
   public constructor(size: number, options: SliceHeatmapNodeOptions) {
     const {
@@ -125,7 +124,7 @@ export class SliceHeatmapNode extends Node {
 
     super({ children: [canvasNode, nodesPath, frame], ...nodeOptions });
 
-    this.multilink = Multilink.multilink(
+    const multilink = Multilink.multilink(
       [
         wavefunctionProperty,
         slicePlaneProperty,
@@ -139,7 +138,7 @@ export class SliceHeatmapNode extends Node {
       },
     );
 
-    this.nodesMultilink = Multilink.multilink(
+    const nodesMultilink = Multilink.multilink(
       [summaryProperty, slicePlaneProperty, sliceOffsetProperty, halfWidthProperty, nodesVisibleProperty],
       (summary, plane, offset, halfWidth, visible) => {
         nodesPath.visible = visible;
@@ -165,11 +164,18 @@ export class SliceHeatmapNode extends Node {
         nodesPath.shape = shape;
       },
     );
+
+    this.disposeSliceHeatmapNode = () => {
+      multilink.dispose();
+      nodesMultilink.dispose();
+      canvasNode.dispose();
+      nodesPath.dispose();
+      frame.dispose();
+    };
   }
 
   public override dispose(): void {
-    this.multilink.dispose();
-    this.nodesMultilink.dispose();
+    this.disposeSliceHeatmapNode();
     super.dispose();
   }
 }

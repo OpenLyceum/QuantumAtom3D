@@ -21,10 +21,14 @@ import { TimeModel } from "../src/common/TimeModel.js";
 import { ColormapLegendNode } from "../src/common/view/ColormapLegendNode.js";
 import { DisposableScreenSummaryContent } from "../src/common/view/DisposableScreenSummaryContent.js";
 import { OrbitalAngularDetailNode } from "../src/common/view/OrbitalAngularDetailNode.js";
+import { OrbitalReadoutPanel } from "../src/common/view/OrbitalReadoutPanel.js";
 import { OrbitalViewportNode } from "../src/common/view/OrbitalViewportNode.js";
 import { OrbitCamera } from "../src/common/view/OrbitCamera.js";
 import { QuantumNumberControl } from "../src/common/view/QuantumNumberControl.js";
+import { RadialDistributionChartNode } from "../src/common/view/RadialDistributionChartNode.js";
+import { SliceHeatmapNode } from "../src/common/view/SliceHeatmapNode.js";
 import { StringManager } from "../src/i18n/StringManager.js";
+import { OrbitalsControlPanel } from "../src/orbitals/view/OrbitalsControlPanel.js";
 import { OrbitalsScreenSummaryContent } from "../src/orbitals/view/OrbitalsScreenSummaryContent.js";
 import { OscillatorModel } from "../src/oscillator/model/OscillatorModel.js";
 import { BasisOverlapNode } from "../src/oscillator/view/BasisOverlapNode.js";
@@ -91,6 +95,41 @@ describeDisposalLeaks([
     name: "QuantumNumberControl",
     create: () => new QuantumNumberControl(quantumNumbers, { basisProperty }),
     keepAlive: () => [quantumNumbers, basisProperty],
+  },
+  {
+    name: "OrbitalReadoutPanel",
+    create: () => new OrbitalReadoutPanel(viewportModel.summaryProperty),
+    keepAlive: () => [viewportModel],
+  },
+  {
+    name: "OrbitalsControlPanel",
+    create: () => new OrbitalsControlPanel(viewportModel),
+    keepAlive: () => [viewportModel],
+  },
+  {
+    name: "RadialDistributionChartNode",
+    create: () =>
+      new RadialDistributionChartNode(240, 140, {
+        summaryProperty: viewportModel.summaryProperty,
+        maxRadiusProperty: viewportModel.viewHalfWidthProperty,
+        probeFractionProperty: viewportModel.probeFractionProperty,
+      }),
+    keepAlive: () => [viewportModel],
+  },
+  {
+    name: "SliceHeatmapNode",
+    create: () =>
+      new SliceHeatmapNode(180, {
+        wavefunctionProperty: viewportModel.wavefunctionProperty,
+        summaryProperty: viewportModel.summaryProperty,
+        slicePlaneProperty: viewportModel.slicePlaneProperty,
+        sliceOffsetProperty: viewportModel.sliceOffsetProperty,
+        halfWidthProperty: viewportModel.viewHalfWidthProperty,
+        coloringProperty: viewportModel.sliceColoringProperty,
+        phaseColormapProperty: colormap,
+        nodesVisibleProperty: viewportModel.nodesVisibleProperty,
+      }),
+    keepAlive: () => [viewportModel, colormap],
   },
   { name: "OrbitalAngularDetailNode", create: () => new OrbitalAngularDetailNode(viewportModel) },
   { name: "QuantumAtom3DPreferencesModel", create: () => new QuantumAtom3DPreferencesModel() },

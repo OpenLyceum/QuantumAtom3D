@@ -47,6 +47,7 @@ const PANEL_CONTENT_WIDTH: number = ORBITALS_CONTROL_PANEL_SETTINGS.PANEL_CONTEN
 const ION_LABEL_WIDTH: number = ORBITALS_CONTROL_PANEL_SETTINGS.ION_LABEL_WIDTH;
 
 export class OrbitalsControlPanel extends QuantumAtom3DPanel {
+  private readonly contentNode: VBox;
   private readonly ionSymbolProperty: TReadOnlyProperty<string>;
 
   public constructor(model: OrbitalsModel) {
@@ -195,11 +196,13 @@ export class OrbitalsControlPanel extends QuantumAtom3DPanel {
     });
 
     super(content);
+    this.contentNode = content;
     this.ionSymbolProperty = ionSymbolProperty;
   }
 
   public override dispose(): void {
-    this.ionSymbolProperty.dispose();
     super.dispose();
+    this.contentNode.disposeSubtree();
+    this.ionSymbolProperty.dispose();
   }
 }

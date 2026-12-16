@@ -67,9 +67,7 @@ export type RadialDistributionChartNodeOptions = NodeOptions & {
 };
 
 export class RadialDistributionChartNode extends Node {
-  private readonly axisProperty: TReadOnlyProperty<string>;
-  private readonly multilink: UnknownMultilink;
-  private readonly probeLink: UnknownMultilink | undefined;
+  private readonly disposeRadialDistributionChartNode: () => void;
 
   public constructor(width: number, height: number, options: RadialDistributionChartNodeOptions) {
     const {
@@ -142,6 +140,7 @@ export class RadialDistributionChartNode extends Node {
 
     super({ children: [title, plotLayer, xAxisLabel], ...nodeOptions });
 
+    let probeLink: UnknownMultilink | undefined;
     if (probeFractionProperty) {
       const cursor = new Line(0, 0, 0, height, {
         stroke: QuantumAtom3DColors.sliceNodeOverlayColorProperty,
@@ -152,7 +151,7 @@ export class RadialDistributionChartNode extends Node {
         pickable: false,
       });
       plotLayer.addChild(cursor);
-      this.probeLink = Multilink.multilink([probeFractionProperty], (fraction) => {
+      probeLink = Multilink.multilink([probeFractionProperty], (fraction) => {
         cursor.setLine(fraction * width, 0, fraction * width, height);
         cursor.visible = fraction > 0;
       });
@@ -175,8 +174,7 @@ export class RadialDistributionChartNode extends Node {
       xAxisLabel.top = height + AXIS_LABEL_OFFSET;
     });
 
-    this.axisProperty = axisProperty;
-    this.multilink = Multilink.multilink(
+    const multilink = Multilink.multilink(
       [summaryProperty, maxRadiusProperty, lengthUnitProperty],
       (summary, maxRadius) => {
         const { n, l, nuclearCharge } = summary;
@@ -219,12 +217,20 @@ export class RadialDistributionChartNode extends Node {
           );
       },
     );
+
+    this.disposeRadialDistributionChartNode = () => {
+      probeLink?.dispose();
+      multilink.dispose();
+      title.disposeSubtree();
+      plotLayer.disposeSubtree();
+      xAxisLabel.disposeSubtree();
+      chartTransform.dispose();
+      axisProperty.dispose();
+    };
   }
 
   public override dispose(): void {
-    this.probeLink?.dispose();
-    this.multilink.dispose();
-    this.axisProperty.dispose();
+    this.disposeRadialDistributionChartNode();
     super.dispose();
   }
 }

@@ -30,6 +30,7 @@ const VALUE_MAX_WIDTH: number = ORBITAL_READOUT_PANEL_SETTINGS.VALUE_MAX_WIDTH;
 const EQUATORIAL_TOLERANCE: number = ORBITAL_READOUT_PANEL_SETTINGS.EQUATORIAL_TOLERANCE;
 
 export class OrbitalReadoutPanel extends QuantumAtom3DPanel {
+  private readonly contentNode: VBox;
   private readonly disposables: { dispose(): void }[];
 
   public constructor(
@@ -147,12 +148,14 @@ export class OrbitalReadoutPanel extends QuantumAtom3DPanel {
     });
 
     super(content, options);
+    this.contentNode = content;
     this.disposables = disposables;
   }
 
   public override dispose(): void {
-    // The nodes observe these Properties, so they go first.
+    // Panel detaches from content first, then child nodes unlink from the owned DerivedProperties.
     super.dispose();
+    this.contentNode.disposeSubtree();
     for (const disposable of this.disposables) {
       disposable.dispose();
     }
