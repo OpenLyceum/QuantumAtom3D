@@ -1,6 +1,7 @@
 import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { toFixed } from "scenerystack/dot";
 import { StringUtils } from "scenerystack/phetcommon";
+import { Utterance } from "scenerystack/utterance-queue";
 import { atomicTimeToFs } from "../../common/model/AtomicUnits.js";
 import { DEFAULT_LENGTH_UNIT_PROPERTY } from "../../common/view/DisplayDefaults.js";
 import { DisposableScreenSummaryContent } from "../../common/view/DisposableScreenSummaryContent.js";
@@ -34,5 +35,17 @@ export class SuperpositionScreenSummaryContent extends DisposableScreenSummaryCo
         }),
     );
     super(strings.screenSummary, detailsProperty);
+
+    const stateUtterance = new Utterance();
+    const onTermsChange = (terms: typeof model.termsProperty.value): void => {
+      stateUtterance.alert = StringUtils.fillIn(strings.responses.stateUpdatedPatternStringProperty.value, {
+        count: terms.length,
+      });
+      this.addAccessibleContextResponse(stateUtterance);
+    };
+    model.termsProperty.lazyLink(onTermsChange);
+    this.disposeEmitter.addListener(() => {
+      model.termsProperty.unlink(onTermsChange);
+    });
   }
 }

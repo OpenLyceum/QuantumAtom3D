@@ -8,6 +8,7 @@
 
 import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { StringUtils } from "scenerystack/phetcommon";
+import { Utterance } from "scenerystack/utterance-queue";
 import { hydrogenicIonSymbol } from "../../common/model/hydrogen/HydrogenicIons.js";
 import { realOrbitalSubscript, spectroscopicLetter } from "../../common/model/orbital/OrbitalCatalog.js";
 import type { OrbitalsModel } from "../../common/model/orbital/OrbitalsModel.js";
@@ -74,5 +75,17 @@ export class OrbitalsScreenSummaryContent extends DisposableScreenSummaryContent
     );
 
     super(a11y.screenSummary, currentDetailsProperty);
+
+    const orbitalUtterance = new Utterance();
+    const onSummaryChange = (): void => {
+      orbitalUtterance.alert = StringUtils.fillIn(a11y.responses.orbitalUpdatedPatternStringProperty.value, {
+        details: currentDetailsProperty.value,
+      });
+      this.addAccessibleContextResponse(orbitalUtterance);
+    };
+    model.summaryProperty.lazyLink(onSummaryChange);
+    this.disposeEmitter.addListener(() => {
+      model.summaryProperty.unlink(onSummaryChange);
+    });
   }
 }

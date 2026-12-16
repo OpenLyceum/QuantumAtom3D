@@ -122,6 +122,9 @@
         "complexBasis": "Harmoniques sphériques complexes Y l m",
         "realBasis": "Orbitales réelles comme p x et d x y",
         "nuclearCharge": "Charge nucléaire Z"
+      },
+      "responses": {
+        "orbitalUpdatedPattern": "Orbitale mise à jour : {{details}}"
       }
     },
     "superposition": {
@@ -130,7 +133,10 @@
         "controlArea": "Mélangez jusqu’à six états hydrogénoïdes avec leurs nombres quantiques, modules et phases. Choisissez un état prédéfini, le rendu, la charge et la vitesse.",
         "interactionHint": "Lancez, suspendez ou avancez pas à pas. Les flèches tournent la vue 3D sélectionnée ; plus et moins règlent le zoom. Les curseurs permettent aussi le contrôle au clavier."
       },
-      "currentDetails": "{{count}} états distincts occupés. Temps {{time}} femtosecondes. Position z moyenne {{z}} {{unit}} et rayon moyen {{r}} {{unit}}."
+      "currentDetails": "{{count}} états distincts occupés. Temps {{time}} femtosecondes. Position z moyenne {{z}} {{unit}} et rayon moyen {{r}} {{unit}}.",
+      "responses": {
+        "stateUpdatedPattern": "Superposition mise à jour : {{count}} états occupés."
+      }
     },
     "angularMomentum": {
       "screenSummary": {
@@ -138,7 +144,11 @@
         "controlArea": "Choisissez l et m, ou activez le spin pour choisir j et sa projection. Animez la précession ou réglez sa phase avec le curseur.",
         "interactionHint": "Les vecteurs illustrent le modèle vectoriel quantique. La vitesse est illustrative."
       },
-      "currentDetails": "l = {{l}}; m = {{m}}; j = {{j}}; mⱼ = {{mj}}. Normes en ℏ : L={{L}}, S={{S}}, J={{J}}. Produit orbital ΔLₓ ΔLᵧ / ℏ²={{uncertainty}} ; un tiret indique sans objet."
+      "currentDetails": "l = {{l}}; m = {{m}}; j = {{j}}; mⱼ = {{mj}}. Normes en ℏ : L={{L}}, S={{S}}, J={{J}}. Produit orbital ΔLₓ ΔLᵧ / ℏ²={{uncertainty}} ; un tiret indique sans objet.",
+      "responses": {
+        "spinIncluded": "Spin inclus : moment cinétique total j et projection mⱼ actifs.",
+        "spinExcluded": "Moment cinétique orbital seul : l et m actifs."
+      }
     },
     "zeeman": {
       "screenSummary": {
@@ -146,7 +156,11 @@
         "controlArea": "Choisissez le mode, la série, la charge, le champ, la direction et le niveau supérieur. Animez la précession de Larmor schématique.",
         "interactionHint": "Selon le champ, seules les composantes sigma sont visibles. Le mode anomal limite le champ au régime faible indiqué."
       },
-      "currentDetails": "Champ {{field}} teslas, limite {{cap}} teslas. {{count}} positions spectrales distinctes. Plage de longueurs d’onde de {{minimum}} à {{maximum}} nm. État supérieur sélectionné : {{state}}."
+      "currentDetails": "Champ {{field}} teslas, limite {{cap}} teslas. {{count}} positions spectrales distinctes. Plage de longueurs d’onde de {{minimum}} à {{maximum}} nm. État supérieur sélectionné : {{state}}.",
+      "responses": {
+        "modeNormal": "Effet Zeeman normal sans spin actif.",
+        "modeAnomalous": "Effet Zeeman anomal avec structure fine actif."
+      }
     },
     "oscillator": {
       "screenSummary": {
@@ -154,7 +168,10 @@
         "controlArea": "Choisissez N, la base affichée et un état de chaque base. Les sélecteurs de ligne et de colonne choisissent un coefficient. Tournez, zoomez ou changez le rendu.",
         "interactionHint": "La couleur représente le module au carré. Le coefficient complexe est lu séparément. Les deux bases décrivent la même couche dégénérée."
       },
-      "currentDetails": "N={{N}}; E={{energy}} ℏω; d={{count}}; {{basis}}. (nₓ,nᵧ,n_z)=({{cart}}); (nᵣ,l,m)=({{sphere}}); ⟨cart|sph⟩={{re}} + ({{im}})i."
+      "currentDetails": "N={{N}}; E={{energy}} ℏω; d={{count}}; {{basis}}. (nₓ,nᵧ,n_z)=({{cart}}); (nᵣ,l,m)=({{sphere}}); ⟨cart|sph⟩={{re}} + ({{im}})i.",
+      "responses": {
+        "shellOrBasisUpdatedPattern": "Oscillateur mis à jour : couche N={{N}}, dégénérescence {{count}}, base {{basis}}."
+      }
     }
   },
   "preferences": {

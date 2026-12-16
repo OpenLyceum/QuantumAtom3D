@@ -122,6 +122,9 @@
         "complexBasis": "Armónicos esféricos complejos Y l m",
         "realBasis": "Orbitales reales como p x y d x y",
         "nuclearCharge": "Carga nuclear Z"
+      },
+      "responses": {
+        "orbitalUpdatedPattern": "Orbital actualizado: {{details}}"
       }
     },
     "superposition": {
@@ -130,7 +133,10 @@
         "controlArea": "Mezcla hasta seis estados hidrogenoides mediante números cuánticos, magnitudes y fases. Elige un estado predefinido, representación, carga y velocidad.",
         "interactionHint": "Reproduce, pausa o avanza paso a paso. Las flechas giran la vista 3D enfocada; más y menos ajustan el zoom. Los deslizadores permiten el control por teclado."
       },
-      "currentDetails": "{{count}} estados distintos ocupados. Tiempo {{time}} femtosegundos. Posición z media {{z}} {{unit}} y radio medio {{r}} {{unit}}."
+      "currentDetails": "{{count}} estados distintos ocupados. Tiempo {{time}} femtosegundos. Posición z media {{z}} {{unit}} y radio medio {{r}} {{unit}}.",
+      "responses": {
+        "stateUpdatedPattern": "Superposición actualizada: {{count}} estados ocupados."
+      }
     },
     "angularMomentum": {
       "screenSummary": {
@@ -138,7 +144,11 @@
         "controlArea": "Elige l y m, o activa el espín y elige j y su proyección. Reproduce la precesión o ajusta su fase con el deslizador.",
         "interactionHint": "Los vectores ilustran el modelo vectorial cuántico. La velocidad es ilustrativa."
       },
-      "currentDetails": "l = {{l}}; m = {{m}}; j = {{j}}; mⱼ = {{mj}}. Magnitudes en ℏ: L={{L}}, S={{S}}, J={{J}}. Producto orbital ΔLₓ ΔLᵧ / ℏ²={{uncertainty}}; un guion indica que no se aplica."
+      "currentDetails": "l = {{l}}; m = {{m}}; j = {{j}}; mⱼ = {{mj}}. Magnitudes en ℏ: L={{L}}, S={{S}}, J={{J}}. Producto orbital ΔLₓ ΔLᵧ / ℏ²={{uncertainty}}; un guion indica que no se aplica.",
+      "responses": {
+        "spinIncluded": "Espín incluido: momento angular total j y proyección mⱼ activos.",
+        "spinExcluded": "Solo momento angular orbital: l y m activos."
+      }
     },
     "zeeman": {
       "screenSummary": {
@@ -146,7 +156,11 @@
         "controlArea": "Elige modo, serie, carga, campo, dirección y nivel superior. Reproduce la precesión de Larmor esquemática.",
         "interactionHint": "A lo largo del campo solo se ven componentes sigma. El modo anómalo limita el campo al régimen débil indicado."
       },
-      "currentDetails": "Campo {{field}} teslas, límite {{cap}} teslas. {{count}} posiciones espectrales distintas. Intervalo de longitudes de onda de {{minimum}} a {{maximum}} nm. Estado superior seleccionado: {{state}}."
+      "currentDetails": "Campo {{field}} teslas, límite {{cap}} teslas. {{count}} posiciones espectrales distintas. Intervalo de longitudes de onda de {{minimum}} a {{maximum}} nm. Estado superior seleccionado: {{state}}.",
+      "responses": {
+        "modeNormal": "Desdoblamiento Zeeman normal sin espín activo.",
+        "modeAnomalous": "Desdoblamiento Zeeman anómalo con estructura fina activo."
+      }
     },
     "oscillator": {
       "screenSummary": {
@@ -154,7 +168,10 @@
         "controlArea": "Elige N, la base mostrada y un estado de cada base. Los selectores de fila y columna eligen un coeficiente. Gira, amplía o cambia la representación.",
         "interactionHint": "La intensidad del color representa la magnitud al cuadrado. El coeficiente complejo se lee por separado. Ambas bases describen la misma capa degenerada."
       },
-      "currentDetails": "N={{N}}; E={{energy}} ℏω; d={{count}}; {{basis}}. (nₓ,nᵧ,n_z)=({{cart}}); (nᵣ,l,m)=({{sphere}}); ⟨cart|sph⟩={{re}} + ({{im}})i."
+      "currentDetails": "N={{N}}; E={{energy}} ℏω; d={{count}}; {{basis}}. (nₓ,nᵧ,n_z)=({{cart}}); (nᵣ,l,m)=({{sphere}}); ⟨cart|sph⟩={{re}} + ({{im}})i.",
+      "responses": {
+        "shellOrBasisUpdatedPattern": "Oscilador actualizado: capa N={{N}}, degeneración {{count}}, base {{basis}}."
+      }
     }
   },
   "preferences": {

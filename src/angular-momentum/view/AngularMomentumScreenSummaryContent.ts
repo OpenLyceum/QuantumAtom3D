@@ -1,6 +1,7 @@
 import { DerivedProperty } from "scenerystack/axon";
 import { toFixed } from "scenerystack/dot";
 import { StringUtils } from "scenerystack/phetcommon";
+import { Utterance } from "scenerystack/utterance-queue";
 import { angularMagnitude, orbitalUncertaintyProduct } from "../../common/model/angular/VectorModel.js";
 import { DisposableScreenSummaryContent } from "../../common/view/DisposableScreenSummaryContent.js";
 import { StringManager } from "../../i18n/StringManager.js";
@@ -40,5 +41,17 @@ export class AngularMomentumScreenSummaryContent extends DisposableScreenSummary
         }),
     );
     super(strings.screenSummary, detailsProperty);
+
+    const spinUtterance = new Utterance();
+    const onSpinChange = (spin: boolean): void => {
+      spinUtterance.alert = spin
+        ? strings.responses.spinIncludedStringProperty
+        : strings.responses.spinExcludedStringProperty;
+      this.addAccessibleContextResponse(spinUtterance);
+    };
+    model.spinProperty.lazyLink(onSpinChange);
+    this.disposeEmitter.addListener(() => {
+      model.spinProperty.unlink(onSpinChange);
+    });
   }
 }

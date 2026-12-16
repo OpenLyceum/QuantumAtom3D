@@ -1,6 +1,7 @@
 import { DerivedProperty } from "scenerystack/axon";
 import { toFixed } from "scenerystack/dot";
 import { StringUtils } from "scenerystack/phetcommon";
+import { Utterance } from "scenerystack/utterance-queue";
 import {
   cartesianExpansion,
   cartesianStates,
@@ -45,5 +46,26 @@ export class OscillatorScreenSummaryContent extends DisposableScreenSummaryConte
       },
     );
     super(s.screenSummary, detailsProperty);
+
+    const stateUtterance = new Utterance();
+    const announceShellOrBasis = (): void => {
+      const N = model.shellProperty.value;
+      const basis =
+        model.basisProperty.value === "cartesian"
+          ? labels.cartesianStringProperty.value
+          : labels.sphericalStringProperty.value;
+      stateUtterance.alert = StringUtils.fillIn(s.responses.shellOrBasisUpdatedPatternStringProperty.value, {
+        N,
+        count: oscillatorDegeneracy(N),
+        basis,
+      });
+      this.addAccessibleContextResponse(stateUtterance);
+    };
+    model.shellProperty.lazyLink(announceShellOrBasis);
+    model.basisProperty.lazyLink(announceShellOrBasis);
+    this.disposeEmitter.addListener(() => {
+      model.shellProperty.unlink(announceShellOrBasis);
+      model.basisProperty.unlink(announceShellOrBasis);
+    });
   }
 }
