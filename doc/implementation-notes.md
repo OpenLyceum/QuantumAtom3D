@@ -7,34 +7,55 @@ Developer-facing notes. The physics is in [model.md](./model.md).
 Five screens. Each screen has its own model, built from shared classes in `src/common/model/`.
 
 ```
-main.ts                  awaits initializeGpuContext() once, then sim.start()
-  ├─ OrbitalsScreen        eigenstate viewer: dots / volume / isosurface, P(r), slice, nodes
-  ├─ SuperpositionScreen   up to 6 terms with complex coefficients, time evolution (TimeModel)
-  ├─ AngularMomentumScreen vector model (L, S, J), 2D projection, no GPU
-  ├─ ZeemanScreen          level diagram, selection rules, spectrum, no GPU
-  └─ OscillatorScreen      isotropic oscillator, degeneracy ladder, Cartesian ↔ spherical
+src/
+  main.ts                  awaits initializeGpuContext() once, then sim.start()
+  QuantumAtom3D{Colors,Constants,Namespace}.ts
+  preferences/             QuantumAtom3DPreferencesModel, QuantumAtom3DPreferencesNode, quantumAtom3DQueryParameters
+  orbitals/                OrbitalsScreen, view/ (model OrbitalsModel.ts is in src/common/model/orbital/)
+  superposition/           SuperpositionScreen, model/SuperpositionModel.ts, view/ (TimeModel)
+  angular-momentum/        AngularMomentumScreen, model/AngularMomentumModel.ts, view/ (no GPU)
+  zeeman/                  ZeemanScreen, model/ZeemanModel.ts, view/ (no GPU)
+  oscillator/              OscillatorScreen, model/OscillatorModel.ts, view/
 
-src/common/model/        pure TypeScript physics; never imports scenery
-  math/                  special functions, Y_lm, quadrature
-  hydrogen/ oscillator/  radial functions, energies, closed-form expectations
-  orbital/               BasisTerm, Wavefunction, RadialLookupTable, sampler, nodes, grid
-  angular/               vector model, Zeeman levels, selection rules
-src/common/gpu/          WebGPU device, WGSL shaders, GPU and CPU orbital renderers
-src/common/view/         OrbitCamera, OrbitalViewportNode (the Scenery/GPU boundary), charts
+  common/model/            pure TypeScript physics; never imports scenery
+    math/                  specialFunctions.ts, sphericalHarmonics.ts
+    hydrogen/ oscillator/  radial functions, energies, closed-form expectations, OscillatorStates.ts
+    orbital/               OrbitalTerm.ts, Wavefunction.ts, RadialLookupTable.ts, samplers, NodalSurfaces.ts,
+                           QuantumNumbersModel.ts, OrbitalsModel.ts, SuperpositionState.ts, SuperpositionPresets.ts
+    angular/               VectorModel.ts, ZeemanLevels.ts
+  common/gpu/              WebGpuSupport.ts, GpuContext.ts, WGSL in shaders/, WebGpuOrbitalRenderer.ts,
+                           CpuOrbitalRenderer.ts, OrbitalRayMarcher.ts, RenderQualityController.ts
+  common/view/             OrbitCamera.ts, OrbitalViewportNode.ts, InteractiveOrbitalCanvas.ts, charts,
+                           ResponsiveScreenView.ts
 ```
 
 Data flows from model to view through AXON Properties. Models implement `step(dt)` and `reset()`.
 
+- **Hoisted constants.** `src/QuantumAtom3DConstants.ts` centralizes atomic-unit parameters,
+  layout sizes, and per-module `*_SETTINGS` blocks.
+- **Read-only spinner ranges.** `QuantumNumbersModel` (`lRangeProperty`, `mRangeProperty`) and
+  `AngularMomentumModel` (`mRangeProperty`, `mjRangeProperty`) expose dependent spinner ranges as
+  `TReadOnlyProperty<Range>` backed by private writable Properties so views cannot bypass clamping.
+- **Dynamics live in models.** `ZeemanModel` exposes `selectedQProperty`, `larmorStatusProperty`,
+  `precessionVectorProperty`, and `precessionScaleProperty`; `SuperpositionModel` exposes
+  `dynamicsProperty` (via `superpositionDynamics` in `SuperpositionState.ts`), and
+  `SuperpositionPresets.ts` checks presets against ordered IDs. ScreenViews only format and draw.
+
 ## Rendering (WebGPU with a CPU reference backend)
 
-This follows HeatTransfer's GPU architecture (`HeatTransfer/src/common/field/gpu/`):
+This follows HeatTransfer's GPU architecture (external reference: `HeatTransfer/src/common/field/gpu/`):
 
 - **One device for the whole sim.** `initializeGpuContext()` runs in `main.ts` before `sim.start()`,
   while the splash screen is up. It compiles and checks every shader there. Any failure (no adapter, a
   shader error, a presentation problem) demotes the whole sim to the CPU renderer. After that point
   everything is synchronous, so screen model factories stay synchronous.
-- **The Scenery boundary is one `Image`.** It wraps the canvas that the renderer draws into (see
-  HeatTransfer `FieldNode.ts`). Pointer and keyboard input attach to that node.
+- **WebGPU typing & canvas narrowing.** WebGPU types come from `@webgpu/types` (no hand-rolled
+  ambient globals). `src/common/gpu/WebGpuSupport.ts` provides `requestCanvasContext()`, which
+  narrows `canvas.getContext("webgpu")` with `instanceof GPUCanvasContext`.
+- **The Scenery boundary is one `Image`.** `OrbitalViewportNode.ts` (Orbitals) and
+  `InteractiveOrbitalCanvas.ts` (shared by `SuperpositionViewportNode` and `OscillatorViewportNode`)
+  wrap the renderer's canvas in a Scenery `Image` (matching external reference
+  `HeatTransfer/src/common/view/FieldNode.ts`). Pointer and keyboard input attach to that node.
 - **Bind-group layouts are explicit.** Never use `layout: "auto"`. Uniform byte sizes are
   hand-computed constants placed beside each WGSL struct, and a unit test checks them.
 
@@ -145,11 +166,31 @@ The M1 tools remain available:
   live `DerivedProperty`, for example "3d_z² orbital of He⁺, mean radius 3.5 a0, two conical nodes at
   54.7° from the z-axis".
 - **3D viewport.** It is focusable: the arrow keys orbit the camera and +/− zoom.
-- **Pointer-only gestures.** Each one, such as dragging the cutting plane, also has a slider.
+- **Pointer-only drags and keyboard equivalents.** Each pointer gesture has a keyboard path:
+  dragging the cutting plane shares its offset with the slice slider; `ResponsiveScreenView`'s
+  portrait touch-swipe `DragListener` pairs with focus-driven scrolling (`focusin` reveal plus the
+  vertical scroll slider); 3D orbit drags pair with arrow/zoom keys and camera sliders.
+- **Time controls in keyboard help.** Screens that run a `TimeControlNode` (`Alt+K` play/pause) —
+  `SuperpositionKeyboardHelpContent` (via `OrbitalsKeyboardHelpContent` with
+  `includeTimeControls: true`), `AngularMomentumKeyboardHelpContent`, and
+  `ZeemanKeyboardHelpContent` — include `TimeControlsKeyboardHelpSection`. Orbitals and 3D
+  Oscillator have no clock.
 
-## Testing
+## Testing and runtime
 
-- **Vitest (happy-dom).** It covers the model and the CPU renderer. WebGPU is unavailable there.
+- **Runtime.** Node >= 26 (`engines` / `devEngines`), TypeScript 7, Biome, dependency-cruiser
+  (`npm run check:architecture`), and knip (`npm run check:unused`).
+- **Vitest (`npm test`, happy-dom, `--expose-gc`).** Covers math, hydrogen, orbitals, oscillator,
+  angular momentum, Zeeman, colormaps, `TimeModel`, the CPU renderer, and `tests/memory-leak.test.ts`
+  (covering every disposable model, viewports including `InteractiveOrbitalCanvas` via
+  `OscillatorViewportNode` and `SuperpositionViewportNode`, `ColormapLegendNode`,
+  `QuantumNumberControl`, and all `*ScreenSummaryContent` classes). WebGPU is unavailable under
+  Vitest.
+- **Browser specs (`npm run test:browser`), fuzz, and soak.** Playwright runs
+  `tests/browser/*.spec.ts` (`angular`, `final-review`, `oscillator`, `polish`, `superposition`,
+  `volume`, `zeeman`), pointer/keyboard fuzz (`tests/fuzz/fuzz.spec.ts` via
+  `npm run test:fuzz[:quick|:long]`), and headless + browser memory soaks
+  (`tests/soak/headless.soak.ts` and `tests/soak/browser.spec.ts` via `npm run test:soak`).
 - **Shader changes.** Verify them in a browser against the CPU backend. Run the specs in
   `tests/browser/` with Chrome flags `--enable-unsafe-webgpu --enable-features=Vulkan`. Run with
   `--disable-features=WebGPU,WebGPUService` to exercise the fallback.

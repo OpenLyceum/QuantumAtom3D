@@ -4,8 +4,8 @@ This document describes the physics and mathematics behind the simulation, in te
 educator. It is the companion to [implementation-notes.md](./implementation-notes.md), which targets
 developers.
 
-> **Status.** The sim is being built in milestones (see implementation-notes §"Roadmap"). This file
-> describes the implemented model for all five screens; each section notes the screen that uses it.
+> **Status.** All five screens are implemented (see implementation-notes §"Roadmap"); each section
+> below notes the screen that uses it.
 
 ## Overview
 
