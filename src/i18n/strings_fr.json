@@ -1,11 +1,11 @@
 {
   "title": "Atome quantique 3D",
   "screens": {
-    "orbitals": "Orbitals",
+    "orbitals": "Orbitales",
     "superposition": "Superposition",
     "angularMomentum": "Moment angulaire",
     "zeeman": "Zeeman",
-    "oscillator": "3D Oscillator"
+    "oscillator": "Oscillateur 3D"
   },
   "orbital": {
     "quantumNumbers": "Nombres quantiques",
