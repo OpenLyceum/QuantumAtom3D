@@ -65,6 +65,7 @@ export class InteractiveOrbitalCanvas extends Node {
       }
     });
     let previous: Vector2 | null = null;
+    // Pointer-only: OrbitalHotkeyData.ORBIT / ZOOM below own the keys and the keyboard help rows.
     this.drag = new DragListener({
       start: (event) => {
         previous = this.globalToLocalPoint(event.pointer.point);
