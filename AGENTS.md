@@ -81,8 +81,6 @@ Each screen ships PDOM names, a `*ScreenSummaryContent`, and a `*KeyboardHelpCon
   from `QuantumAtom3DColors.ts`.
 
 - `src/common/gpu/`: GPU-only state, as in FluidDynamics.
-- `memory-leak:RecoverableOrbitalRenderer` — WebGPU recoverable wrapper; needs a live WebGpuContext.
-- `memory-leak:WebGpuOrbitalRenderer` — WebGPU renderer; needs a live WebGpuContext.
 
 ## Testing
 

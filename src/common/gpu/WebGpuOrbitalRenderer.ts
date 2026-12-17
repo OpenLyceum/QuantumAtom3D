@@ -26,6 +26,9 @@ function getRadialTable(): RadialLookupTable {
   return sharedRadialTable;
 }
 
+/**
+ * @memoryLeakRequires webgpu needs a live WebGpuContext.
+ */
 export class WebGpuOrbitalRenderer implements OrbitalRenderer {
   public readonly canvas: HTMLCanvasElement;
   public readonly backend = "gpu";

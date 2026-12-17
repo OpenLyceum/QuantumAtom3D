@@ -32,7 +32,11 @@ export function createOrbitalRenderer(): OrbitalRenderer {
   }
 }
 
-/** Keeps a stable canvas and current state when a GPU disappears after startup. */
+/**
+ * Keeps a stable canvas and current state when a GPU disappears after startup.
+ *
+ * @memoryLeakRequires webgpu wraps the WebGPU renderer and needs a live WebGpuContext.
+ */
 class RecoverableOrbitalRenderer implements OrbitalRenderer {
   public readonly canvas = document.createElement("canvas");
   private readonly display: CanvasRenderingContext2D;
