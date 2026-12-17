@@ -80,6 +80,10 @@ Each screen ships PDOM names, a `*ScreenSummaryContent`, and a `*KeyboardHelpCon
   colour profile, or the legend would stop matching the heatmap. Theme chrome around them still comes
   from `QuantumAtom3DColors.ts`.
 
+## Design decisions
+
+Deliberate departures from fleet conventions, kept here to explain them. No Baton check reads this section; exemptions a check needs stay under Compliance carve-outs.
+
 - `src/common/gpu/`: GPU-only state, as in FluidDynamics.
 
 ## Testing
