@@ -75,15 +75,18 @@ Each screen ships PDOM names, a `*ScreenSummaryContent`, and a `*KeyboardHelpCon
 
 ## Compliance carve-outs
 
-- **Hardcoded colors** in `src/common/view/Colormaps.ts` and `ColormapLegendNode.ts`: these are data
-  colours computed from ψ (the phase wheels and the inferno density ramp). They must not follow the
-  colour profile, or the legend would stop matching the heatmap. Theme chrome around them still comes
-  from `QuantumAtom3DColors.ts`.
+- **Hardcoded colors:** `paintPointCloud` in `src/common/gpu/PointCloudPainter.ts` clears the CPU
+  fallback canvas to black, as the WebGPU renderer's `clearValue` does. The orbital points add light
+  over that black, so it is part of the rendering, not theme chrome.
 
 ## Design decisions
 
 Deliberate departures from fleet conventions, kept here to explain them. No Baton check reads this section; exemptions a check needs stay under Compliance carve-outs.
 
+- **Data colormaps.** `src/common/view/Colormaps.ts` and `ColormapLegendNode.ts` compute colours
+  from ψ (the phase wheels and the inferno density ramp). They must not follow the colour profile,
+  or the legend would stop matching the heatmap. Theme chrome around them still comes from
+  `QuantumAtom3DColors.ts`.
 - `src/common/gpu/`: GPU-only state, as in FluidDynamics.
 
 ## Testing
