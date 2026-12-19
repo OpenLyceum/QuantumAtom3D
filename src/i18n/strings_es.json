@@ -98,6 +98,73 @@
       "settings": "Ajustes de imagen"
     }
   },
+  "superposition": {
+    "time": "Tiempo",
+    "speed": "Velocidad",
+    "terms": "Términos",
+    "term": "Término",
+    "magnitude": "Magnitud |c|",
+    "phase": "Fase (rad)",
+    "empty": "Los coeficientes se cancelan. Elige un estado no nulo.",
+    "stationary": "Densidad estacionaria: los estados ocupados tienen la misma energía.",
+    "pair": "Dos primeros estados",
+    "allowed": "Transición dipolar permitida",
+    "forbidden": "Transición dipolar prohibida",
+    "normalization": "El estado combinado se normaliza automáticamente. Los puntos son muestras de probabilidad, no trayectorias.",
+    "meanRadius": "⟨r⟩ ({{unit}})",
+    "meanZ": "⟨z⟩ ({{unit}})",
+    "timeAxis": "Tiempo (fs)",
+    "presets": {
+      "dipole": "Dipolo",
+      "breathing": "Respiración",
+      "rotating": "Rotación",
+      "sp": "sp",
+      "sp2": "sp²",
+      "sp3": "sp³"
+    }
+  },
+  "angular": {
+    "title": "Momento angular cuántico",
+    "l": "Número cuántico orbital l",
+    "m": "Número cuántico magnético m",
+    "spin": "Incluir espín (s = ½)",
+    "mj": "Proyección total mⱼ",
+    "phase": "Fase de precesión",
+    "density": "Densidad de probabilidad angular",
+    "densityHelp": "El radio muestra densidad por ángulo sólido, normalizada al máximo. Se toma la traza sobre el espín.",
+    "note": "Modelo vectorial cuántico esquemático; velocidad ilustrativa. Estos vectores no son trayectorias electrónicas.",
+    "upper": "j = l + ½",
+    "lower": "j = |l − ½|"
+  },
+  "zeeman": {
+    "diagram": "Subniveles magnéticos",
+    "centred": "Cada grupo l,j se centra en su energía sin campo indicada; los desplazamientos se amplían.",
+    "field": "Campo magnético",
+    "normal": "Normal (sin espín)",
+    "anomalous": "Anómalo (estructura fina)",
+    "charge": "Carga nuclear Z",
+    "perpendicular": "Perpendicular a B",
+    "along": "A lo largo de B (solo σ)",
+    "view": "Dirección de observación",
+    "selected": "Nivel superior",
+    "cap": "Campo débil: desplazamiento magnético máximo ≤ 5 % de la menor separación de estructura fina.",
+    "capHelp": "El deslizador va de cero al límite indicado. El modo, la línea y la carga cambian ese límite.",
+    "spectrum": "Posiciones espectrales (nm)",
+    "period": "Período de Larmor",
+    "off": "B = 0: sin precesión de Larmor",
+    "note": "Solo posiciones; se omiten intensidades y desplazamientos de Lamb e hiperfinos. Velocidad de precesión ilustrativa."
+  },
+  "oscillator": {
+    "units": "Longitudes: √(ℏ/mω); energías: ℏω",
+    "shell": "Capa N",
+    "cartesian": "Cartesiana",
+    "spherical": "Esférica",
+    "cartState": "Estado cartesiano (nₓ,nᵧ,n_z)",
+    "sphereState": "Estado esférico (nᵣ,l,m)",
+    "overlap": "|⟨cartesiano|esférico⟩|²: intensidad del color 0 → 1",
+    "comparison": "Degeneración oscilador / hidrógeno",
+    "note": "Columnas: (nᵣ,l,m); filas: (nₓ,nᵧ,n_z). Oscilador SU(3), hidrógeno SO(4). Isosuperficie: aproximadamente 90 %."
+  },
   "a11y": {
     "orbitals": {
       "screenSummary": {
@@ -188,72 +255,5 @@
     "medium": "Media",
     "high": "Alta",
     "showFormulas": "Mostrar la fórmula de onda (Orbitales → Yₗₘ)"
-  },
-  "superposition": {
-    "time": "Tiempo",
-    "speed": "Velocidad",
-    "terms": "Términos",
-    "term": "Término",
-    "magnitude": "Magnitud |c|",
-    "phase": "Fase (rad)",
-    "empty": "Los coeficientes se cancelan. Elige un estado no nulo.",
-    "stationary": "Densidad estacionaria: los estados ocupados tienen la misma energía.",
-    "pair": "Dos primeros estados",
-    "allowed": "Transición dipolar permitida",
-    "forbidden": "Transición dipolar prohibida",
-    "normalization": "El estado combinado se normaliza automáticamente. Los puntos son muestras de probabilidad, no trayectorias.",
-    "meanRadius": "⟨r⟩ ({{unit}})",
-    "meanZ": "⟨z⟩ ({{unit}})",
-    "timeAxis": "Tiempo (fs)",
-    "presets": {
-      "dipole": "Dipolo",
-      "breathing": "Respiración",
-      "rotating": "Rotación",
-      "sp": "sp",
-      "sp2": "sp²",
-      "sp3": "sp³"
-    }
-  },
-  "angular": {
-    "title": "Momento angular cuántico",
-    "l": "Número cuántico orbital l",
-    "m": "Número cuántico magnético m",
-    "spin": "Incluir espín (s = ½)",
-    "mj": "Proyección total mⱼ",
-    "phase": "Fase de precesión",
-    "density": "Densidad de probabilidad angular",
-    "densityHelp": "El radio muestra densidad por ángulo sólido, normalizada al máximo. Se toma la traza sobre el espín.",
-    "note": "Modelo vectorial cuántico esquemático; velocidad ilustrativa. Estos vectores no son trayectorias electrónicas.",
-    "upper": "j = l + ½",
-    "lower": "j = |l − ½|"
-  },
-  "zeeman": {
-    "diagram": "Subniveles magnéticos",
-    "centred": "Cada grupo l,j se centra en su energía sin campo indicada; los desplazamientos se amplían.",
-    "field": "Campo magnético",
-    "normal": "Normal (sin espín)",
-    "anomalous": "Anómalo (estructura fina)",
-    "charge": "Carga nuclear Z",
-    "perpendicular": "Perpendicular a B",
-    "along": "A lo largo de B (solo σ)",
-    "view": "Dirección de observación",
-    "selected": "Nivel superior",
-    "cap": "Campo débil: desplazamiento magnético máximo ≤ 5 % de la menor separación de estructura fina.",
-    "capHelp": "El deslizador va de cero al límite indicado. El modo, la línea y la carga cambian ese límite.",
-    "spectrum": "Posiciones espectrales (nm)",
-    "period": "Período de Larmor",
-    "off": "B = 0: sin precesión de Larmor",
-    "note": "Solo posiciones; se omiten intensidades y desplazamientos de Lamb e hiperfinos. Velocidad de precesión ilustrativa."
-  },
-  "oscillator": {
-    "units": "Longitudes: √(ℏ/mω); energías: ℏω",
-    "shell": "Capa N",
-    "cartesian": "Cartesiana",
-    "spherical": "Esférica",
-    "cartState": "Estado cartesiano (nₓ,nᵧ,n_z)",
-    "sphereState": "Estado esférico (nᵣ,l,m)",
-    "overlap": "|⟨cartesiano|esférico⟩|²: intensidad del color 0 → 1",
-    "comparison": "Degeneración oscilador / hidrógeno",
-    "note": "Columnas: (nᵣ,l,m); filas: (nₓ,nᵧ,n_z). Oscilador SU(3), hidrógeno SO(4). Isosuperficie: aproximadamente 90 %."
   }
 }

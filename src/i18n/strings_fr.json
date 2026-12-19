@@ -98,6 +98,73 @@
       "settings": "Réglages d’affichage"
     }
   },
+  "superposition": {
+    "time": "Temps",
+    "speed": "Vitesse",
+    "terms": "Termes",
+    "term": "Terme",
+    "magnitude": "Module |c|",
+    "phase": "Phase (rad)",
+    "empty": "Les coefficients s’annulent. Choisissez un état non nul.",
+    "stationary": "Densité stationnaire : les états occupés ont la même énergie.",
+    "pair": "Deux premiers états",
+    "allowed": "Transition dipolaire permise",
+    "forbidden": "Transition dipolaire interdite",
+    "normalization": "L’état combiné est normalisé automatiquement. Les points sont des échantillons de probabilité, pas des trajectoires.",
+    "meanRadius": "⟨r⟩ ({{unit}})",
+    "meanZ": "⟨z⟩ ({{unit}})",
+    "timeAxis": "Temps (fs)",
+    "presets": {
+      "dipole": "Dipôle",
+      "breathing": "Respiration",
+      "rotating": "Rotation",
+      "sp": "sp",
+      "sp2": "sp²",
+      "sp3": "sp³"
+    }
+  },
+  "angular": {
+    "title": "Moment cinétique quantique",
+    "l": "Nombre quantique orbital l",
+    "m": "Nombre quantique magnétique m",
+    "spin": "Inclure le spin (s = ½)",
+    "mj": "Projection totale mⱼ",
+    "phase": "Phase de précession",
+    "density": "Densité de probabilité angulaire",
+    "densityHelp": "Le rayon montre la densité par angle solide, normalisée à son maximum. Le spin est éliminé par trace.",
+    "note": "Modèle vectoriel quantique schématique ; vitesse illustrative. Ces vecteurs ne sont pas des trajectoires électroniques.",
+    "upper": "j = l + ½",
+    "lower": "j = |l − ½|"
+  },
+  "zeeman": {
+    "diagram": "Sous-niveaux magnétiques",
+    "centred": "Chaque groupe l,j est centré sur son énergie sans champ indiquée ; les déplacements sont agrandis.",
+    "field": "Champ magnétique",
+    "normal": "Normal (sans spin)",
+    "anomalous": "Anomal (structure fine)",
+    "charge": "Charge nucléaire Z",
+    "perpendicular": "Perpendiculaire à B",
+    "along": "Selon B (σ seulement)",
+    "view": "Direction d’observation",
+    "selected": "Niveau supérieur",
+    "cap": "Champ faible : déplacement magnétique maximal ≤ 5 % du plus petit écart de structure fine.",
+    "capHelp": "Le curseur va de zéro à la limite indiquée. Le mode, la raie et la charge modifient cette limite.",
+    "spectrum": "Positions spectrales (nm)",
+    "period": "Période de Larmor",
+    "off": "B = 0 : aucune précession de Larmor",
+    "note": "Positions seules ; intensités, déplacements de Lamb et hyperfins omis. Vitesse de précession illustrative."
+  },
+  "oscillator": {
+    "units": "Longueurs : √(ℏ/mω) ; énergies : ℏω",
+    "shell": "Couche N",
+    "cartesian": "Cartésienne",
+    "spherical": "Sphérique",
+    "cartState": "État cartésien (nₓ,nᵧ,n_z)",
+    "sphereState": "État sphérique (nᵣ,l,m)",
+    "overlap": "|⟨cartésien|sphérique⟩|² : intensité de couleur 0 → 1",
+    "comparison": "Dégénérescence oscillateur / hydrogène",
+    "note": "Colonnes : (nᵣ,l,m) ; lignes : (nₓ,nᵧ,n_z). Oscillateur SU(3), hydrogène SO(4). Isosurface : environ 90 %."
+  },
   "a11y": {
     "orbitals": {
       "screenSummary": {
@@ -188,72 +255,5 @@
     "medium": "Moyenne",
     "high": "Haute",
     "showFormulas": "Afficher la formule d’onde (Orbitales → Yₗₘ)"
-  },
-  "superposition": {
-    "time": "Temps",
-    "speed": "Vitesse",
-    "terms": "Termes",
-    "term": "Terme",
-    "magnitude": "Module |c|",
-    "phase": "Phase (rad)",
-    "empty": "Les coefficients s’annulent. Choisissez un état non nul.",
-    "stationary": "Densité stationnaire : les états occupés ont la même énergie.",
-    "pair": "Deux premiers états",
-    "allowed": "Transition dipolaire permise",
-    "forbidden": "Transition dipolaire interdite",
-    "normalization": "L’état combiné est normalisé automatiquement. Les points sont des échantillons de probabilité, pas des trajectoires.",
-    "meanRadius": "⟨r⟩ ({{unit}})",
-    "meanZ": "⟨z⟩ ({{unit}})",
-    "timeAxis": "Temps (fs)",
-    "presets": {
-      "dipole": "Dipôle",
-      "breathing": "Respiration",
-      "rotating": "Rotation",
-      "sp": "sp",
-      "sp2": "sp²",
-      "sp3": "sp³"
-    }
-  },
-  "angular": {
-    "title": "Moment cinétique quantique",
-    "l": "Nombre quantique orbital l",
-    "m": "Nombre quantique magnétique m",
-    "spin": "Inclure le spin (s = ½)",
-    "mj": "Projection totale mⱼ",
-    "phase": "Phase de précession",
-    "density": "Densité de probabilité angulaire",
-    "densityHelp": "Le rayon montre la densité par angle solide, normalisée à son maximum. Le spin est éliminé par trace.",
-    "note": "Modèle vectoriel quantique schématique ; vitesse illustrative. Ces vecteurs ne sont pas des trajectoires électroniques.",
-    "upper": "j = l + ½",
-    "lower": "j = |l − ½|"
-  },
-  "zeeman": {
-    "diagram": "Sous-niveaux magnétiques",
-    "centred": "Chaque groupe l,j est centré sur son énergie sans champ indiquée ; les déplacements sont agrandis.",
-    "field": "Champ magnétique",
-    "normal": "Normal (sans spin)",
-    "anomalous": "Anomal (structure fine)",
-    "charge": "Charge nucléaire Z",
-    "perpendicular": "Perpendiculaire à B",
-    "along": "Selon B (σ seulement)",
-    "view": "Direction d’observation",
-    "selected": "Niveau supérieur",
-    "cap": "Champ faible : déplacement magnétique maximal ≤ 5 % du plus petit écart de structure fine.",
-    "capHelp": "Le curseur va de zéro à la limite indiquée. Le mode, la raie et la charge modifient cette limite.",
-    "spectrum": "Positions spectrales (nm)",
-    "period": "Période de Larmor",
-    "off": "B = 0 : aucune précession de Larmor",
-    "note": "Positions seules ; intensités, déplacements de Lamb et hyperfins omis. Vitesse de précession illustrative."
-  },
-  "oscillator": {
-    "units": "Longueurs : √(ℏ/mω) ; énergies : ℏω",
-    "shell": "Couche N",
-    "cartesian": "Cartésienne",
-    "spherical": "Sphérique",
-    "cartState": "État cartésien (nₓ,nᵧ,n_z)",
-    "sphereState": "État sphérique (nᵣ,l,m)",
-    "overlap": "|⟨cartésien|sphérique⟩|² : intensité de couleur 0 → 1",
-    "comparison": "Dégénérescence oscillateur / hydrogène",
-    "note": "Colonnes : (nᵣ,l,m) ; lignes : (nₓ,nᵧ,n_z). Oscillateur SU(3), hydrogène SO(4). Isosurface : environ 90 %."
   }
 }
