@@ -33,9 +33,14 @@ export function evolveTerms(terms: readonly OrbitalTerm[], nuclearCharge: number
   });
 }
 
-/** Electric dipole selection rule for some polarization; z polarization additionally needs Δm=0. */
-function dipoleAllowed(a: OrbitalTerm, b: OrbitalTerm): boolean {
-  return Math.abs(a.l - b.l) === 1 && Math.abs(a.m - b.m) <= 1;
+/** Electric dipole polarization between two states: z (π, Δm=0), xy (σ, |Δm|=1), or forbidden. */
+type DipolePolarization = "none" | "z" | "xy";
+
+function dipolePolarization(a: OrbitalTerm, b: OrbitalTerm): DipolePolarization {
+  if (Math.abs(a.l - b.l) !== 1 || Math.abs(a.m - b.m) > 1) {
+    return "none";
+  }
+  return a.m === b.m ? "z" : "xy";
 }
 
 /** Leading-pair beat note: energy gap and Bohr period in Hartree atomic units. */
@@ -43,7 +48,13 @@ export type SuperpositionDynamics =
   | { kind: "empty" }
   | { kind: "stationary" }
   | { kind: "degenerate" }
-  | { kind: "beating"; energyGap: number; period: number; isDipoleAllowed: boolean };
+  | {
+      kind: "beating";
+      energyGap: number;
+      period: number;
+      isDipoleAllowed: boolean;
+      dipolePolarization: DipolePolarization;
+    };
 
 /** Classify the leading coefficient pair for the status readout. */
 export function superpositionDynamics(terms: readonly OrbitalTerm[], nuclearCharge: number): SuperpositionDynamics {
@@ -59,10 +70,12 @@ export function superpositionDynamics(terms: readonly OrbitalTerm[], nuclearChar
   if (energyGap === 0) {
     return { kind: "degenerate" };
   }
+  const polarization = dipolePolarization(a, b);
   return {
     kind: "beating",
     energyGap,
     period: (2 * Math.PI) / energyGap,
-    isDipoleAllowed: dipoleAllowed(a, b),
+    isDipoleAllowed: polarization !== "none",
+    dipolePolarization: polarization,
   };
 }

@@ -1,190 +1,177 @@
-# Model - Quantum Atom 3D
+# Quantum Atom 3D — Model
 
-This document describes the physics and mathematics behind the simulation, in terms appropriate for an
-educator. It is the companion to [implementation-notes.md](./implementation-notes.md), which targets
-developers.
-
-> **Status.** All five screens are implemented (see implementation-notes §"Roadmap"); each section
-> below notes the screen that uses it.
+The five screens connect stationary states, interference and energy splitting.
+See the [implementation notes](implementation-notes.md) for the rendering and numerical checks.
 
 ## Overview
 
-The simulation treats a single electron bound to a point nucleus of charge Ze (a *hydrogenic* atom:
-H, He⁺, Li²⁺, …) and, for contrast, a particle in an isotropic three-dimensional harmonic well. Both
-potentials are spherically symmetric, so every stationary state factors into a radial function and a
-spherical harmonic. Students see the three-dimensional probability density |ψ|², the complex phase of
-ψ as colour, the radial distribution P(r), and the nodal surfaces, and they connect what they see to
-the quantum numbers n, l, m.
-
-The later screens add time and fields. A superposition of states with different energies is no longer
-stationary: interference can oscillate at the Bohr frequency ΔE/h. This closed-system model does
-not simulate spontaneous emission or radiation damping. The vector model shows angular momentum as a vector of fixed length precessing on a
-cone, and a magnetic field splits each level into Zeeman components whose allowed transitions obey
-dipole selection rules. The oscillator screen shows why the oscillator's degeneracy is (N+1)(N+2)/2 while
-hydrogen's is n², and how the Cartesian and spherical bases span the same degenerate subspaces.
+**Orbitals** shows the density and phase of an electron bound to a point nucleus.
+**Superposition** mixes these states and tracks mean position. **Angular Momentum**
+compares quantized projections with and without spin. **Zeeman** resolves optical
+lines in a magnetic field. **3D Oscillator** lets students switch bases within
+a degenerate shell and compare its state count with hydrogen's.
 
 ## Quantities and units
 
-The model works in Hartree atomic units (ħ = mₑ = e = 4πε₀ = 1) and converts for display.
+Hydrogenic calculations use Hartree atomic units, with $\hbar=m_e=e=4\pi\epsilon_0=1$.
 
-| Quantity | Symbol | Model unit | Displayed as | Range |
-|---|---|---|---|---|
-| Nuclear charge | Z | e | integer | 1 – 6 |
-| Principal quantum number | n | – | integer | 1 – 5 |
-| Orbital quantum number | l | – | integer | 0 – n−1 |
-| Magnetic quantum number | m | – | integer | −l – l |
-| Distance from nucleus | r | a0 (52.918 pm) | a0 or pm | 0 – ~60 a0/Z |
-| Energy | E | E_h (27.2114 eV) | eV | −13.6 Z² eV and up |
-| Time | t | ħ/E_h (24.189 as) | fs | 0 – ∞ |
-| Magnetic field | B | atomic field unit | T | mode- and Z-dependent cap |
-| Oscillator energy, length | E, r | ħω, √(ħ/mω) | same | N = 0 – 4 |
+| Quantity | Range or conversion |
+|---|---|
+| Nuclear charge $Z$ | 1–6, initially 1 |
+| Hydrogenic quantum numbers | $1\le n\le5$, $0\le l<n$, $-l\le m\le l$ |
+| Length | $a_0\approx52.918$ pm, displayed in $a_0$ by default |
+| Energy | $E_h\approx27.2114$ eV |
+| Time | $\hbar/E_h\approx0.024189$ fs |
+| Magnetic field | Displayed in T, with $\mu_B\approx5.78838\times10^{-5}$ eV/T |
+| Oscillator length and energy | $\sqrt{\hbar/(m\omega)}$ and $\hbar\omega$ |
 
-## Governing equations
+Switching to pm rescales lengths and radial tick labels. Squared lengths use the
+square of the conversion factor. Radial density stays in atomic units.
 
-### Hydrogenic eigenstates (Orbitals, Superposition)
+## Orbitals
 
-ψ_nlm(r, θ, φ) = R_nl(r) Y_lm(θ, φ), with energy E_n = −Z²/(2n²) E_h.
+The initial state is $2p_z$ in the complex basis, $(n,l,m)=(2,1,0)$. For distance
+$r$ in Bohr radii, the separated solution is
 
-R_nl(r) = N_nl · ρ^l · e^{−ρ/2} · L_{n−l−1}^{(2l+1)}(ρ), where ρ = 2Zr/(n a0) and L is an associated
-Laguerre polynomial. The normalization is ∫ R² r² dr = 1.
+$$
+\psi_{nlm}=R_{nl}(r)Y_{lm}(\theta,\phi),\qquad E_n=-Z^2/(2n^2),
+$$
+$$
+R_{nl}=C\,\rho^l e^{-\rho/2}L_{n-l-1}^{(2l+1)}(\rho),\qquad
+\rho=2Zr/n,\qquad \int_0^\infty |R_{nl}|^2 r^2\,dr=1.
+$$
 
-Y_lm(θ, φ) = N_lm P_l^m(cos θ) e^{imφ}, with the Condon–Shortley phase. Real orbitals (2p_x, 3d_z², …)
-are the combinations (Y_l,−m ± Y_lm)/√2, which have φ-nodal planes instead of a winding phase.
+The harmonics use the Condon–Shortley phase. For $u=|m|>0$, positive and negative
+labels in the real basis select cosine and sine combinations respectively,
 
-The radial distribution is P(r) = r² |R_nl(r)|², so P(r) dr is the probability of finding the electron
-in a thin shell. Exact expectation values are
+$$
+\frac{Y_{l,-u}+(-1)^uY_{lu}}{\sqrt2},\qquad
+\frac{i[Y_{l,-u}-(-1)^uY_{lu}]}{\sqrt2}.
+$$
 
-- ⟨r⟩ = (a0 / 2Z) [3n² − l(l+1)]
-- ⟨r²⟩ = (a0² n² / 2Z²) [5n² + 1 − 3l(l+1)], and r_rms = √⟨r²⟩
+These labels distinguish orientations. A real combination generally has no definite
+$L_z$. There are $n-l-1$ radial nodal spheres and $l-|m|$ polar zeros (cones or the
+equatorial plane). The real combinations add $|m|$ planes through the axis. A complex
+harmonic instead winds in phase by $2\pi m$ around the axis and vanishes there for
+nonzero $m$.
 
-so the size of the atom grows as n² and shrinks as 1/Z.
+The probability in a thin shell is $P(r)\,dr=r^2|R_{nl}|^2\,dr$. The most probable
+radius is found numerically. The moments are exact,
 
-The state has n − l − 1 radial nodes (spheres) and l angular nodes. Of the angular nodes, l − |m| are
-cones (or the xy-plane) where P_l^m(cos θ) = 0. In the real basis the other |m| are planes containing
-the z-axis. In the complex basis those |m| nodes are replaced by a phase that winds by 2π|m| around the
-z-axis.
+$$
+\langle r\rangle=\frac{3n^2-l(l+1)}{2Z},\qquad
+\langle r^2\rangle=\frac{n^2[5n^2+1-3l(l+1)]}{2Z^2}.
+$$
 
-The isosurface encloses a chosen fraction of the probability (90 % or 95 %). The sim finds the density
-level c such that the region where |ψ|² > c contains that fraction.
+The rms radius is $\sqrt{\langle r^2\rangle}$. At zero zoom the view fits the radius
+containing 99% of the corresponding **hydrogen** state. Each zoom step magnifies by
+$\sqrt2$. Increasing $Z$ therefore visibly shrinks the orbital.
 
-### Superpositions (Superposition)
+The cross-section samples an xy, xz or yz plane, initially xz through the origin.
+The angular plot uses azimuths $\phi$ and $\phi+\pi$ for opposite halves. Its radius
+shows density per solid angle relative to the section maximum, without a $\sin\theta$
+integration weight. A wholly nodal section collapses to the origin.
 
-ψ(t) = Σ_k c_k ψ_k e^{−iE_k t/ħ}, normalized so Σ|c_k|² = 1. The density contains cross terms that
-oscillate at ω_jk = (E_j − E_k)/ħ. The dipole moment ⟨z⟩(t) oscillates only when the pair satisfies the
-electric-dipole selection rules Δl = ±1, Δm = 0, ±1; the sim shows ⟨z⟩(t) and ⟨r⟩(t) and the photon
-wavelength λ = hc/|ΔE|. A mixture of degenerate states (such as the sp³ hybrids, built entirely from
-n = 2) does not change in time, even though its shape is not spherical.
+## Superposition
 
-### Angular-momentum vector model (Angular Momentum)
+Mix 1–6 rows with magnitudes from 0 to 1 and phases from $-\pi$ to $\pi$.
+Identical basis states combine before normalization. Complete cancellation leaves
+no state. The initial mixture has equal amplitudes for 1s and $2p_z$.
 
-|L| = √(l(l+1)) ħ and L_z = mħ, so L lies on a cone of half-angle cos⁻¹(m/√(l(l+1))) and never points
-along z. L_x and L_y are undetermined; ⟨L_x²⟩ = ⟨L_y²⟩ = [l(l+1) − m²] ħ²/2. With spin, S has
-|S| = (√3/2) ħ, the allowed values are j = l ± ½, and L and S precess about J = L + S, which in turn
-precesses about the field axis.
+$$
+\psi(t)=\sum_k c_k\psi_k e^{-i(E_k-E_1)t/\hbar},\qquad \sum_k|c_k|^2=1,
+$$
 
-### Zeeman effect (Zeeman)
+where $E_1$ denotes the first surviving term's energy. Removing a common phase
+keeps the sp, sp² and sp³ hybrids stationary even in phase colour, since every
+component has $n=2$. Playback advances 0.25–12 atomic time units per second,
+initially 4.
 
-**Normal (spin neglected).** ΔE = μ_B B m_l with μ_B = 5.788 × 10⁻⁵ eV/T. Every Δm_l = 0, ±1 transition
-between two levels has the same splitting, so each line becomes three.
+The readout uses the first two surviving terms for the beat period $h/|\Delta E|$,
+frequency and equivalent wavelength $hc/|\Delta E|$ when their energies differ.
+Other pairs may beat even when that pair is degenerate. The electric-dipole
+status distinguishes axial polarization ($\Delta l=\pm1$, $\Delta m=0$, where
+$\langle z\rangle(t)$ oscillates) from transverse $xy$ polarization
+($\Delta l=\pm1$, $|\Delta m|=1$, where the dipole rotates in the $xy$ plane and
+$\langle z\rangle=0$). Only equal $l,m$ contribute to $\langle r\rangle$, so 1s
+and 2s can produce radial breathing without a moving mean $z$ position.
 
-**Anomalous (weak field, with spin).** The fine-structure energy is
-E_nj = E_n [1 + (Zα)²/n² (n/(j+½) − ¾)]. The weak-field shift is ΔE = g_J μ_B B m_j with the Landé factor
-g_J = 1 + [j(j+1) + s(s+1) − l(l+1)] / [2j(j+1)] (taking g_s = 2). Allowed lines obey Δl = ±1,
-Δj = 0, ±1, Δm_j = 0, ±1.
+## Angular Momentum
 
-**Polarization.** Δm = 0 lines are π (linear, along B) and Δm = ±1 lines are σ± (circular about B).
-Looking along B, only σ± lines are visible. Looking perpendicular to B, all lines are visible.
+Initially $l=1,m=0$ with spin off. For $l=0,\ldots,4$ the illustration has
+length $\sqrt{l(l+1)}\hbar$, height $m\hbar$ and transverse length
+$\sqrt{l(l+1)-m^2}\hbar$. The uncoupled uncertainty product is
+$\Delta L_x\Delta L_y=[l(l+1)-m^2]\hbar^2/2\ge |m|\hbar^2/2$.
 
-### Isotropic harmonic oscillator (3D Oscillator)
+With $s=1/2$, $j=l+1/2$ or, for $l>0$, $l-1/2$. The triangle
+$\mathbf L+\mathbf S=\mathbf J$ preserves
+$\mathbf L\cdot\mathbf J=[j(j+1)+l(l+1)-s(s+1)]\hbar^2/2$.
+The polar plot sums the densities for $m_l=m_j\mp1/2$ weighted by their
+Clebsch–Gordan probabilities. The uncoupled uncertainty product no longer applies.
 
-E = (N + 3/2) ħω with N = n_x + n_y + n_z = 2n_r + l. The Cartesian states are products of
-one-dimensional Hermite functions; the spherical states have R ∝ r^l e^{−r²/2} L_{n_r}^{(l+½)}(r²).
-Level N contains (N+1)(N+2)/2 states, with l = N, N−2, …, down to 0 or 1. The two bases are related
-within each level by a unitary matrix ⟨n_x n_y n_z | n_r l m⟩, which the sim shows.
+## Zeeman
+
+Choose Hα ($3\to2$) or Lyman-α ($2\to1$). The initial view is Hα perpendicular
+to the field in normal mode at half of its 1 T maximum. Normal mode ignores spin
+and shifts each level by $\mu_B Bm_l$.
+
+Anomalous mode uses Dirac–Coulomb binding energies. With $k=j+1/2$,
+$d=k-\sqrt{k^2-(Z\alpha)^2}$ and $s=1/2$, the energy and Landé factor are
+
+$$
+E_{nj}=\frac{E_h}{\alpha^2}\left[\left(1+\frac{(Z\alpha)^2}{(n-d)^2}\right)^{-1/2}-1\right],
+\qquad
+g_j=1+\frac{j(j+1)+s(s+1)-l(l+1)}{2j(j+1)}.
+$$
+
+The shift is $g_j\mu_B Bm_j$. The field cap keeps the largest absolute shift at
+or below 5% of the smallest fine-structure separation between different $j$ at the
+same $n,l$ in either shell. It varies with series and approximately as $Z^4$.
+The physical precession period follows $\omega_L=g\mu_B B/\hbar$ with $g=1$
+in normal mode.
+
+Allowed lines have $\Delta l=\pm1$ and, with spin, $\Delta j=0,\pm1$.
+For emission $q=m_{\rm upper}-m_{\rm lower}=0,\pm1$ labels π and σ±.
+Looking along the field removes π. The level diagram magnifies the splitting
+within groups and follows the selected upper sublevel. The wavelength spectrum
+includes all allowed lines for the viewing direction, without intensities.
+
+## 3D Oscillator
+
+The initial shell is $N=1$ in the Cartesian basis. For $N=0,\ldots,4$,
+
+$$
+E=(N+3/2)\hbar\omega,\qquad N=n_x+n_y+n_z=2n_r+l.
+$$
+
+Cartesian states are products of Hermite functions. In reduced coordinates the
+spherical radial factor is
+$\sqrt{2n_r!/\Gamma(n_r+l+3/2)}\,r^l L_{n_r}^{(l+1/2)}(r^2)e^{-r^2/2}$.
+The allowed $l$ decrease from $N$ in steps of two. Both bases give
+$(N+1)(N+2)/2$ states, compared with hydrogen's $n^2$, excluding spin.
+Matrix cells show squared overlap magnitudes. The selected coefficient is
+$\langle\mathrm{Cartesian}|\mathrm{spherical}\rangle$. Its complex conjugate
+expands the Cartesian state in the spherical basis.
 
 ## Simplifications and assumptions
 
-- Infinite nuclear mass: the reduced-mass correction (about 0.05 % for hydrogen) is ignored.
-- Non-relativistic Schrödinger states throughout. Fine structure appears only in the Zeeman screen's
-  anomalous mode, as an energy shift. The states drawn are not the coupled |j m_j⟩ spinors.
-- No Lamb shift and no hyperfine structure.
-- Anomalous Zeeman uses the weak-field (Landé) formula only. For hydrogen this holds when μ_B B is much
-  smaller than the fine-structure splitting (n = 2: about 4.5 × 10⁻⁵ eV). The B slider is capped and
-  labelled accordingly. The cap scales as Z⁴ for ions. The strong-field Paschen–Back regime is not
-  modelled.
-- The Zeeman shift is taken as linear in B. The diamagnetic (B²) term is neglected.
+- The nucleus has infinite mass. The displayed orbitals are nonrelativistic.
+  Only anomalous Zeeman energies include fine structure. Hyperfine structure,
+  Lamb shifts, anomalous magnetic moments, quadratic shifts and the Paschen–Back
+  regime are outside the model.
+- Precession diagrams are schematic. Components cannot be read as simultaneous
+  measurements. The closed superposition emits no radiation.
+- Dots sample probability and do not trace trajectories. Surface thresholds
+  approximate a fraction of probability on a finite grid, 90% by default and
+  optionally 95% on Orbitals. During playback stochastic samples and surfaces
+  can lag the current phase. Brightness is scaled for visibility.
 
 ## References
 
-- D. J. Griffiths and D. F. Schroeter, *Introduction to Quantum Mechanics*, 3rd ed., §4.1–4.4, §6.4–6.5.
-- B. H. Bransden and C. J. Joachain, *Physics of Atoms and Molecules*, 2nd ed., ch. 3 and 6.
-- NIST Digital Library of Mathematical Functions, §14 (Legendre functions) and §18 (orthogonal
-  polynomials).
-
-## Angular Momentum screen
-
-For an uncoupled |l,m> state, the vector illustration has length sqrt(l(l+1)) hbar and
-z projection m hbar. Its transverse length is sqrt(l(l+1)-m²) hbar. The displayed uncertainty
-product is Delta Lx Delta Ly = [l(l+1)-m²] hbar²/2, satisfying the lower bound |m| hbar²/2.
-
-With electron spin s=1/2, allowed j values are l+1/2 and (for l>0) l-1/2. The coupled vectors
-close exactly as L+S=J. Their projections onto J follow the scalar-product identity
-L dot J = [j(j+1)+l(l+1)-s(s+1)] hbar²/2. This is a schematic vector model, not a trajectory
-or a simultaneous measurement of noncommuting components. Animation speed has no physical units.
-
-The polar plot shows density per solid angle, without the sin(theta) integration measure.
-Its plotted radius is normalized to its maximum. In spin mode it traces over spin: the two
-orbital m values are mj-1/2 and mj+1/2, weighted by their Clebsch-Gordan probabilities.
-The uncoupled uncertainty formula is hidden in spin mode because it does not describe |j,mj>.
-
-## Zeeman screen
-
-Normal mode is a spinless model with energy shift m_l B/2 in atomic units (mu_B=1/2).
-Anomalous mode uses Dirac-Coulomb binding energies plus g_j m_j B/2, with the LS-coupling
-Landé factor and g_s=2. Hyperfine structure, Lamb shifts, finite nuclear mass, the electron
-anomalous magnetic moment, quadratic diamagnetism and line intensities are omitted.
-
-The anomalous field cap limits the largest absolute magnetic shift to 5% of the smallest
-nonzero fine-structure gap within any participating (n,l) pair. It scales approximately as Z^4
-and changes with the spectral series. This is a conservative fine-structure weak-field model;
-it does not describe the Paschen–Back crossover or hyperfine Zeeman patterns.
-
-Optical transitions obey Delta l=±1, Delta j=0,±1 and Delta m=0,±1. Polarizations use
-q=m_upper-m_lower for the emitted photon relative to +B: pi for q=0, sigma± for q=±1.
-Viewing along B removes pi transitions. Spectrum marks denote wavelength positions only;
-coincident transitions are not assigned a summed intensity. Halpha and Lyman-alpha labels
-identify the hydrogenic series; the model's infinite nuclear mass shifts absolute wavelengths
-slightly from measured hydrogen values.
-
-Larmor angular frequency is g B/2 in atomic units. The readout gives its physical period;
-animated precession uses an illustrative speed. All tesla/eV/nm/fs conversion stays in AtomicUnits.
-
-References: [NIST Zeeman compendium](https://www.nist.gov/pml/atomic-spectroscopy-compendium-basic-ideas-notation-data-and-formulas/atomic-spectroscopy-zeeman),
-[MIT hydrogen fine-structure notes](https://ocw.mit.edu/courses/8-06-quantum-physics-iii-spring-2018/439fc15f7ed10dd76c69dc3f7fea600e_MIT8_06S18ch2.pdf).
-
-## Isotropic 3D Oscillator
-
-Reduced coordinates use a_osc=sqrt(hbar/(m omega)); E/(hbar omega)=N+3/2.
-Cartesian states have N=nx+ny+nz. Spherical states have N=2nr+l, with l=N,N-2,...
-and m=-l,...,l. Each shell has (N+1)(N+2)/2 states, excluding spin. This differs from
-hydrogen's n² degeneracy. The additional degeneracies reflect oscillator SU(3) and Coulomb
-SO(4) dynamical symmetries.
-
-The radial normalization is sqrt(2 nr!/Gamma(nr+l+3/2)). Overlap columns and rows are
-orthonormal; the two bases span the same shell. The displayed matrix entry is
-<Cartesian|spherical>; a Cartesian expansion uses its complex conjugate.
-
-Reference: [University of Virginia isotropic oscillator notes](https://galileo.phys.virginia.edu/classes/252/SHO/SHO.html).
-
-## Angular sections and display units
-
-The Orbitals Y_lm detail tab plots angular density at a selected azimuth phi. Its left
-half-plane uses phi+pi, so real orbitals preserve their orientation and nodal sections.
-The plotted radius is density normalized to the peak in that section, not an electron
-trajectory or the sin(theta)-weighted polar probability distribution. A section that is
-identically nodal collapses to the origin. Complex |Y_lm|² is azimuth-independent.
-
-Changing from a0 to pm changes only display values: r is multiplied by the Bohr radius
-in pm, and <r²> by its square. The radial chart's density values remain in atomic units;
-its horizontal tick labels use the selected length unit. Oscillator lengths keep their
-separate sqrt(hbar/(m omega)) convention.
+- Griffiths and Schroeter, *Introduction to Quantum Mechanics*, 3rd ed.
+- Bransden and Joachain, *Physics of Atoms and Molecules*, 2nd ed.
+- NIST, *Digital Library of Mathematical Functions*, chapters 14 and 18, and
+  [Zeeman effect](https://www.nist.gov/pml/atomic-spectroscopy-compendium-basic-ideas-notation-data-and-formulas/atomic-spectroscopy-zeeman).
+- [MIT hydrogen fine structure](https://ocw.mit.edu/courses/8-06-quantum-physics-iii-spring-2018/439fc15f7ed10dd76c69dc3f7fea600e_MIT8_06S18ch2.pdf)
+  and [University of Virginia oscillator notes](https://galileo.phys.virginia.edu/classes/252/SHO/SHO.html).
+- CODATA 2018 conversions as recorded in `AtomicUnits.ts`.

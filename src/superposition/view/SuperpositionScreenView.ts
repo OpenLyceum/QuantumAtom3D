@@ -292,9 +292,10 @@ export class SuperpositionScreenView extends ResponsiveScreenView {
         strings.stationaryStringProperty,
         strings.pairStringProperty,
         strings.allowedStringProperty,
+        strings.allowedTransverseStringProperty,
         strings.forbiddenStringProperty,
       ],
-      (dynamics, empty, stationary, pair, allowed, forbidden) => {
+      (dynamics, empty, stationary, pair, allowed, allowedTransverse, forbidden) => {
         if (dynamics.kind === "empty") {
           return empty;
         }
@@ -305,7 +306,13 @@ export class SuperpositionScreenView extends ResponsiveScreenView {
           return `${pair}: ΔE = 0`;
         }
         const period = atomicTimeToFs(dynamics.period);
-        return `${pair}: T = ${toFixed(period, SUPERPOSITION_SCREEN_VIEW_SETTINGS.STATUS_DECIMAL_PLACES)} fs, f = ${toFixed(1 / period, SUPERPOSITION_SCREEN_VIEW_SETTINGS.STATUS_DECIMAL_PLACES)} PHz, λ = ${toFixed(wavelengthNmForEnergy(dynamics.energyGap), 1)} nm<br>${dynamics.isDipoleAllowed ? allowed : forbidden}`;
+        const rule =
+          dynamics.dipolePolarization === "z"
+            ? allowed
+            : dynamics.dipolePolarization === "xy"
+              ? allowedTransverse
+              : forbidden;
+        return `${pair}: T = ${toFixed(period, SUPERPOSITION_SCREEN_VIEW_SETTINGS.STATUS_DECIMAL_PLACES)} fs, f = ${toFixed(1 / period, SUPERPOSITION_SCREEN_VIEW_SETTINGS.STATUS_DECIMAL_PLACES)} PHz, λ = ${toFixed(wavelengthNmForEnergy(dynamics.energyGap), 1)} nm<br>${rule}`;
       },
     );
     const statusLabel = text(statusProperty, SUPERPOSITION_SCREEN_VIEW_SETTINGS.STATUS_LABEL_MAX_WIDTH);

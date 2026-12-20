@@ -90,7 +90,23 @@ describe("coherent hydrogenic states", () => {
     expect(superpositionDynamics(SUPERPOSITION_PRESETS.breathing, 1)).toMatchObject({
       kind: "beating",
       isDipoleAllowed: false,
+      dipolePolarization: "none",
     });
+  });
+  it("distinguishes z-polarized (Δm=0) from transverse xy-polarized (|Δm|=1, ⟨z⟩=0) dipoles", () => {
+    expect(superpositionDynamics(SUPERPOSITION_PRESETS.dipole, 1)).toMatchObject({
+      kind: "beating",
+      isDipoleAllowed: true,
+      dipolePolarization: "z",
+    });
+    expect(superpositionDynamics(SUPERPOSITION_PRESETS.rotating, 1)).toMatchObject({
+      kind: "beating",
+      isDipoleAllowed: true,
+      dipolePolarization: "xy",
+    });
+    for (const time of [0, 2, 5]) {
+      expect(positionExpectations(evolveTerms(SUPERPOSITION_PRESETS.rotating, 1, time), 1).z).toBe(0);
+    }
   });
   it("playback pauses, single-step advances, and reset restores the dipole state", () => {
     const model = new SuperpositionModel();
