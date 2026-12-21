@@ -122,7 +122,7 @@ only under root `tests/`, mirroring `src/`.
 - `MetropolisSampler.begin/advance` must retain the exact synchronous `update` seeded sequence.
 - `main.ts` installs portrait toolbar controls after the framework constructs views. Its links and
   screen views intentionally live for the sim lifetime. Do not access the private NavigationBar.
-- [Functional review and release gaps](doc/review-2026-11-01.md).
+- [Functional review and release gaps](doc/review-2026-11-01.md); [code review 2026-12-20](doc/review-2026-12-20.md).
 
 ## Display preferences
 
