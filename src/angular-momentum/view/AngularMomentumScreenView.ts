@@ -142,7 +142,7 @@ export class AngularMomentumScreenView extends ResponsiveScreenView {
     });
     const density = new AngularDensityNode(model);
     density.left = controls.left + ANGULAR_MOMENTUM_SCREEN_VIEW_SETTINGS.LEFT_OFFSET;
-    density.top = this.layoutBounds.minY + 315;
+    density.top = this.layoutBounds.minY + ANGULAR_MOMENTUM_SCREEN_VIEW_SETTINGS.DENSITY_TOP;
     const densityTitle = label(
       strings.densityStringProperty,
       ANGULAR_MOMENTUM_SCREEN_VIEW_SETTINGS.DENSITY_LABEL_MAX_WIDTH,

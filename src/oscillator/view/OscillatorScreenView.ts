@@ -110,7 +110,7 @@ export class OscillatorScreenView extends ResponsiveScreenView {
       left: viewport.left,
       top: viewport.bottom + OSCILLATOR_SCREEN_VIEW_SETTINGS.BELOW_TOP_OFFSET,
     });
-    const right = this.layoutBounds.minX + 435;
+    const right = this.layoutBounds.minX + OSCILLATOR_SCREEN_VIEW_SETTINGS.RIGHT_COLUMN_LEFT;
     const bases = new AquaRadioButtonGroup(
       model.basisProperty,
       (["cartesian", "spherical"] as const).map((value) => ({
@@ -172,10 +172,10 @@ export class OscillatorScreenView extends ResponsiveScreenView {
       ),
     );
     energy.left = right;
-    energy.top = this.layoutBounds.minY + 165;
+    energy.top = this.layoutBounds.minY + OSCILLATOR_SCREEN_VIEW_SETTINGS.ENERGY_TOP;
     const matrixTitle = text(strings.overlapStringProperty);
     matrixTitle.left = right;
-    matrixTitle.top = this.layoutBounds.minY + 195;
+    matrixTitle.top = this.layoutBounds.minY + OSCILLATOR_SCREEN_VIEW_SETTINGS.MATRIX_TITLE_TOP;
     const coefficientProperty = new DerivedProperty(
       [model.shellProperty, model.cartesianIndexProperty, model.sphericalIndexProperty],
       (N, row, column) => {
@@ -190,10 +190,10 @@ export class OscillatorScreenView extends ResponsiveScreenView {
     );
     const coefficientLabel = text(coefficientProperty);
     coefficientLabel.left = right;
-    coefficientLabel.top = this.layoutBounds.minY + 220;
+    coefficientLabel.top = this.layoutBounds.minY + OSCILLATOR_SCREEN_VIEW_SETTINGS.COEFFICIENT_LABEL_TOP;
     const overlap = new BasisOverlapNode(model);
     overlap.left = right;
-    overlap.top = this.layoutBounds.minY + 250;
+    overlap.top = this.layoutBounds.minY + OSCILLATOR_SCREEN_VIEW_SETTINGS.OVERLAP_TOP;
     const ladder = text(
       new DerivedProperty(
         [model.shellProperty, strings.comparisonStringProperty],
@@ -202,13 +202,13 @@ export class OscillatorScreenView extends ResponsiveScreenView {
       ),
       OSCILLATOR_SCREEN_VIEW_SETTINGS.LADDER_MAX_WIDTH,
     );
-    ladder.left = right + 390;
-    ladder.top = this.layoutBounds.minY + 275;
+    ladder.left = right + OSCILLATOR_SCREEN_VIEW_SETTINGS.LADDER_LEFT_OFFSET;
+    ladder.top = this.layoutBounds.minY + OSCILLATOR_SCREEN_VIEW_SETTINGS.LADDER_TOP;
     ladder.maxWidth = OSCILLATOR_SCREEN_VIEW_SETTINGS.MAX_WIDTH_MAX_WIDTH;
     ladder.lineWrap = OSCILLATOR_SCREEN_VIEW_SETTINGS.LINE_WRAP;
     const note = text(strings.noteStringProperty, OSCILLATOR_SCREEN_VIEW_SETTINGS.NOTE_TEXT_MAX_WIDTH);
     note.left = viewport.left;
-    note.bottom = this.layoutBounds.maxY - 15;
+    note.bottom = this.layoutBounds.maxY - OSCILLATOR_SCREEN_VIEW_SETTINGS.NOTE_BOTTOM_OFFSET;
     const reset = new ResetAllButton({
       ...FLAT_RESET_ALL_BUTTON_OPTIONS,
       listener: () => {

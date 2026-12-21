@@ -170,7 +170,7 @@ export class SuperpositionScreenView extends ResponsiveScreenView {
         }),
       ],
     });
-    const rightX = viewport.right + 35;
+    const rightX = viewport.right + SUPERPOSITION_SCREEN_VIEW_SETTINGS.RIGHT_COLUMN_GAP;
     const spinner = (property: NumberProperty, range: TReadOnlyProperty<Range>, name: TReadOnlyProperty<string>) =>
       new NumberSpinner(property, range, {
         arrowsPosition: "leftRight",
@@ -317,16 +317,21 @@ export class SuperpositionScreenView extends ResponsiveScreenView {
     );
     const statusLabel = text(statusProperty, SUPERPOSITION_SCREEN_VIEW_SETTINGS.STATUS_LABEL_MAX_WIDTH);
     statusLabel.left = rightX;
-    statusLabel.top = this.layoutBounds.minY + 388;
-    const chart = new ExpectationTimeSeriesNode(470, 105, model, unitProperty);
+    statusLabel.top = this.layoutBounds.minY + SUPERPOSITION_SCREEN_VIEW_SETTINGS.STATUS_LABEL_TOP;
+    const chart = new ExpectationTimeSeriesNode(
+      SUPERPOSITION_SCREEN_VIEW_SETTINGS.CHART_WIDTH,
+      SUPERPOSITION_SCREEN_VIEW_SETTINGS.CHART_HEIGHT,
+      model,
+      unitProperty,
+    );
     chart.left = rightX;
-    chart.top = this.layoutBounds.minY + 455;
+    chart.top = this.layoutBounds.minY + SUPERPOSITION_SCREEN_VIEW_SETTINGS.CHART_TOP;
     const normalization = text(
       strings.normalizationStringProperty,
       SUPERPOSITION_SCREEN_VIEW_SETTINGS.NORMALIZATION_TEXT_MAX_WIDTH,
     );
     normalization.left = rightX;
-    normalization.top = this.layoutBounds.minY + 355;
+    normalization.top = this.layoutBounds.minY + SUPERPOSITION_SCREEN_VIEW_SETTINGS.NORMALIZATION_TOP;
     const reset = new ResetAllButton({
       ...FLAT_RESET_ALL_BUTTON_OPTIONS,
       listener: () => {

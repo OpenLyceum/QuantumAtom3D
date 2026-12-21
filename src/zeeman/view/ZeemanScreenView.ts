@@ -47,7 +47,7 @@ export class ZeemanScreenView extends ResponsiveScreenView {
     subtitle.top = title.bottom + 5;
     const diagram = new ZeemanDiagramNode(model);
     diagram.left = title.left + 5;
-    diagram.top = this.layoutBounds.minY + 70;
+    diagram.top = this.layoutBounds.minY + ZEEMAN_SCREEN_VIEW_SETTINGS.DIAGRAM_TOP;
     const fieldValueProperty = new DerivedProperty(
       [model.fieldProperty, model.capProperty, strings.fieldStringProperty],
       (field, cap, label) =>
@@ -161,7 +161,7 @@ export class ZeemanScreenView extends ResponsiveScreenView {
     );
     const selectedLabel = text(selectedProperty);
     selectedLabel.left = controls.left;
-    selectedLabel.top = this.layoutBounds.minY + 370;
+    selectedLabel.top = this.layoutBounds.minY + ZEEMAN_SCREEN_VIEW_SETTINGS.SELECTED_LABEL_TOP;
     const spectrumTitle = text(
       new DerivedProperty(
         [model.transitionsProperty, strings.spectrumStringProperty],
@@ -170,9 +170,9 @@ export class ZeemanScreenView extends ResponsiveScreenView {
       ZEEMAN_SCREEN_VIEW_SETTINGS.SPECTRUM_TITLE_MAX_WIDTH,
     );
     spectrumTitle.left = title.left;
-    spectrumTitle.top = this.layoutBounds.minY + 465;
-    const spectrum = new ZeemanSpectrumNode(500, model);
-    spectrum.left = title.left + 20;
+    spectrumTitle.top = this.layoutBounds.minY + ZEEMAN_SCREEN_VIEW_SETTINGS.SPECTRUM_TITLE_TOP;
+    const spectrum = new ZeemanSpectrumNode(ZEEMAN_SCREEN_VIEW_SETTINGS.SPECTRUM_WIDTH, model);
+    spectrum.left = title.left + ZEEMAN_SCREEN_VIEW_SETTINGS.SPECTRUM_LEFT_OFFSET;
     spectrum.top = spectrumTitle.bottom + 8;
     const legend = new HBox({
       spacing: ZEEMAN_SCREEN_VIEW_SETTINGS.LEGEND_SPACING,
@@ -200,7 +200,7 @@ export class ZeemanScreenView extends ResponsiveScreenView {
     );
     const periodLabel = text(periodProperty, ZEEMAN_SCREEN_VIEW_SETTINGS.PERIOD_LABEL_MAX_WIDTH);
     periodLabel.left = controls.left;
-    periodLabel.top = this.layoutBounds.minY + 435;
+    periodLabel.top = this.layoutBounds.minY + ZEEMAN_SCREEN_VIEW_SETTINGS.PERIOD_LABEL_TOP;
     const axis = new Line(0, ZEEMAN_SCREEN_VIEW_SETTINGS.AXIS_START_Y, 0, ZEEMAN_SCREEN_VIEW_SETTINGS.AXIS_END_Y, {
       stroke: QuantumAtom3DColors.textColorProperty,
     });
@@ -242,7 +242,7 @@ export class ZeemanScreenView extends ResponsiveScreenView {
         },
       },
     });
-    playback.left = controls.left + 145;
+    playback.left = controls.left + ZEEMAN_SCREEN_VIEW_SETTINGS.PLAYBACK_LEFT_OFFSET;
     playback.centerY = precession.y;
     const note = text(strings.noteStringProperty, ZEEMAN_SCREEN_VIEW_SETTINGS.NOTE_TEXT_MAX_WIDTH);
     note.left = title.left;
