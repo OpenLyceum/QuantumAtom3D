@@ -17,11 +17,11 @@ import { SUPERPOSITION_PRESETS, type SuperpositionPreset } from "../../common/mo
 import { evolveTerms, normalizeTerms, superpositionDynamics } from "../../common/model/orbital/SuperpositionState.js";
 import { Wavefunction } from "../../common/model/orbital/Wavefunction.js";
 import { TimeModel } from "../../common/TimeModel.js";
-import { SUPERPOSITION_MODEL_SETTINGS } from "../../QuantumAtom3DConstants.js";
+import { MAX_N, SUPERPOSITION_MODEL_SETTINGS } from "../../QuantumAtom3DConstants.js";
 
 /** @internal Exported for unit tests; not part of the application API. */
 export class CoefficientRow {
-  public readonly quantumNumbers = new QuantumNumbersModel({ maxN: 5, initialN: 1, initialL: 0, initialM: 0 });
+  public readonly quantumNumbers = new QuantumNumbersModel({ maxN: MAX_N, initialN: 1, initialL: 0, initialM: 0 });
   public readonly magnitudeProperty = new NumberProperty(0, { range: new Range(0, 1) });
   public readonly phaseProperty = new NumberProperty(0, { range: new Range(-Math.PI, Math.PI) });
   public get term(): OrbitalTerm {
@@ -61,7 +61,10 @@ export class SuperpositionModel implements TModel {
     range: new Range(1, SUPERPOSITION_MODEL_SETTINGS.TERM_COUNT_RANGE_MAX),
     numberType: "Integer",
   });
-  public readonly rows = Array.from({ length: 6 }, () => new CoefficientRow());
+  public readonly rows = Array.from(
+    { length: SUPERPOSITION_MODEL_SETTINGS.TERM_COUNT_RANGE_MAX },
+    () => new CoefficientRow(),
+  );
   public readonly termsProperty = new Property<readonly OrbitalTerm[]>(SUPERPOSITION_PRESETS.dipole);
   public readonly renderModeProperty = new StringUnionProperty<"volume" | "dots" | "isosurface">("volume", {
     validValues: ["volume", "dots", "isosurface"],
