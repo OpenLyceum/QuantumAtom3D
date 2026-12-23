@@ -15,6 +15,7 @@ import {
   BooleanProperty,
   DerivedProperty,
   NumberProperty,
+  Property,
   StringUnionProperty,
   type TReadOnlyProperty,
 } from "scenerystack/axon";
@@ -45,8 +46,15 @@ export type SliceColoring = (typeof SLICE_COLORING_VALUES)[number];
 export class OrbitalsModel implements TModel {
   public readonly nodes3DVisibleProperty = new BooleanProperty(false);
   public readonly cuttingPlaneVisibleProperty = new BooleanProperty(false);
-  /** Radial probe shared by the chart, viewport and keyboard slider. */
+  /** Radial probe chosen with the slider, as a fraction of the view half-width. */
   public readonly probeFractionProperty = new NumberProperty(0, { range: new Range(0, 1) });
+  /** Radial probe under the pointer in the chart or viewport, or null when neither is hovered. */
+  public readonly hoverProbeFractionProperty = new Property<number | null>(null);
+  /** The probe the views draw: the hovered radius while there is one, otherwise the chosen radius. */
+  public readonly displayedProbeFractionProperty = new DerivedProperty(
+    [this.probeFractionProperty, this.hoverProbeFractionProperty],
+    (chosen, hovered) => hovered ?? chosen,
+  );
   public readonly renderModeProperty = new StringUnionProperty<"volume" | "dots" | "isosurface">("volume", {
     validValues: ["volume", "dots", "isosurface"],
   });
@@ -75,6 +83,9 @@ export class OrbitalsModel implements TModel {
 
   /** Half-width of the square view, in a0. */
   public readonly viewHalfWidthProperty: TReadOnlyProperty<number>;
+
+  /** Radius enclosing VIEW_ENCLOSED_FRACTION of the state at the current Z, in a0. It ignores the zoom. */
+  public readonly stateExtentProperty: TReadOnlyProperty<number>;
 
   /** Slice position along its normal, in a0. */
   public readonly sliceOffsetProperty: TReadOnlyProperty<number>;
@@ -132,6 +143,10 @@ export class OrbitalsModel implements TModel {
       (n, l, zoomLevel) =>
         hydrogenEnclosingRadius(n, l, MIN_NUCLEAR_CHARGE, VIEW_ENCLOSED_FRACTION) / ZOOM_STEP_FACTOR ** zoomLevel,
     );
+    this.stateExtentProperty = new DerivedProperty(
+      [nProperty, lProperty, this.nuclearChargeProperty],
+      (n, l, nuclearCharge) => hydrogenEnclosingRadius(n, l, nuclearCharge, VIEW_ENCLOSED_FRACTION),
+    );
     this.sliceOffsetProperty = new DerivedProperty(
       [this.sliceOffsetFractionProperty, this.viewHalfWidthProperty],
       (fraction, halfWidth) => fraction * halfWidth,
@@ -142,6 +157,7 @@ export class OrbitalsModel implements TModel {
     this.nodes3DVisibleProperty.reset();
     this.cuttingPlaneVisibleProperty.reset();
     this.probeFractionProperty.reset();
+    this.hoverProbeFractionProperty.reset();
     this.renderModeProperty.reset();
     this.enclosedFractionProperty.reset();
     this.quantumNumbers.reset();
@@ -161,11 +177,14 @@ export class OrbitalsModel implements TModel {
   public dispose(): void {
     this.nodes3DVisibleProperty.dispose();
     this.cuttingPlaneVisibleProperty.dispose();
+    this.displayedProbeFractionProperty.dispose();
+    this.hoverProbeFractionProperty.dispose();
     this.probeFractionProperty.dispose();
     this.renderModeProperty.dispose();
     this.enclosedFractionProperty.dispose();
     this.sliceOffsetProperty.dispose();
     this.viewHalfWidthProperty.dispose();
+    this.stateExtentProperty.dispose();
     this.summaryProperty.dispose();
     this.wavefunctionProperty.dispose();
     this.quantumNumbers.dispose();

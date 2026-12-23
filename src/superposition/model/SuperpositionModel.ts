@@ -83,16 +83,23 @@ export class SuperpositionModel implements TModel {
   public readonly expectationsProperty = new DerivedProperty([this.wavefunctionProperty], (wave) =>
     positionExpectations(wave.terms, wave.nuclearCharge),
   );
+  /** Extent of the largest occupied state at Z = 1, in a0. */
+  private readonly unitChargeExtentProperty = new DerivedProperty([this.termsProperty], (terms) =>
+    Math.max(
+      SUPERPOSITION_MODEL_SETTINGS.MIN_VIEW_HALF_WIDTH,
+      ...terms.map((term) =>
+        hydrogenEnclosingRadius(term.n, term.l, 1, SUPERPOSITION_MODEL_SETTINGS.VIEW_ENCLOSED_PROBABILITY),
+      ),
+    ),
+  );
   public readonly viewHalfWidthProperty = new DerivedProperty(
-    [this.termsProperty, this.zoomProperty],
-    (terms, zoom) =>
-      Math.max(
-        SUPERPOSITION_MODEL_SETTINGS.MIN_VIEW_HALF_WIDTH,
-        ...terms.map((term) =>
-          hydrogenEnclosingRadius(term.n, term.l, 1, SUPERPOSITION_MODEL_SETTINGS.VIEW_ENCLOSED_PROBABILITY),
-        ),
-      ) /
-      Math.SQRT2 ** zoom,
+    [this.unitChargeExtentProperty, this.zoomProperty],
+    (extent, zoom) => extent / Math.SQRT2 ** zoom,
+  );
+  /** Extent of the state at the current Z, in a0. Unlike the view half-width, it ignores the zoom. */
+  public readonly stateExtentProperty = new DerivedProperty(
+    [this.unitChargeExtentProperty, this.nuclearChargeProperty],
+    (extent, z) => extent / z,
   );
   public readonly dynamicsProperty = new DerivedProperty(
     [this.termsProperty, this.nuclearChargeProperty],
@@ -175,6 +182,8 @@ export class SuperpositionModel implements TModel {
     this.expectationsProperty.dispose();
     this.wavefunctionProperty.dispose();
     this.viewHalfWidthProperty.dispose();
+    this.stateExtentProperty.dispose();
+    this.unitChargeExtentProperty.dispose();
     for (const row of this.rows) {
       row.dispose();
     }

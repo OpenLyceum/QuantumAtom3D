@@ -272,7 +272,7 @@ export const ORBITAL_SCENE_SETTINGS = {
   MAX_RENDER_TERMS: 16,
   /** Ray-march samples across the sphere's diameter. */
   RENDER_STEPS: 128,
-  /** Optical depth per unit amplitude across one sphere radius. */
+  /** Optical depth per unit amplitude across one state extent. */
   VOLUME_OPACITY_GAIN: 4,
 } as const;
 
@@ -298,8 +298,8 @@ export const CREATE_ORBITAL_RENDERER_SETTINGS = {
 export const ZEEMAN_LEVELS_SETTINGS = {
   /** Largest magnetic perturbation relative to the fine-structure gap. */
   MAX_FINE_STRUCTURE_FRACTION: 0.1,
-  /** Default tolerance (dimensionless). */
-  DEFAULT_TOLERANCE: 1e-12,
+  /** Smallest distinguishable difference in the shift coefficient g·m (dimensionless). */
+  SHIFT_RESOLUTION: 1e-9,
 } as const;
 
 /** Settings for common/model/hydrogen/HydrogenRadial.ts. */
@@ -579,6 +579,10 @@ export const FORMATTERS_SETTINGS = {
   LENGTH_DECIMALS: 2,
   /** Digits after the point for lengths in a0 and energies in eV. */
   ENERGY_DECIMALS: 3,
+  /** Fewest digits after the point for wavelengths in nm. */
+  WAVELENGTH_DECIMALS: 6,
+  /** Significant figures for durations. */
+  DURATION_SIGNIFICANT_FIGURES: 4,
 } as const;
 
 /** Settings for common/view/orbitalViewportChrome.ts. Layout lengths are in px; counts and ratios are dimensionless. */
@@ -856,7 +860,7 @@ export const ZEEMAN_DIAGRAM_NODE_SETTINGS = {
 export const ZEEMAN_SCREEN_VIEW_SETTINGS = {
   DIAGRAM_TEXT_MAX_WIDTH: 560, // px
   CENTRED_TEXT_MAX_WIDTH: 560, // px
-  SPECTRUM_TITLE_MAX_WIDTH: 550, // px
+  SPECTRUM_TITLE_MAX_WIDTH: 230, // px
   PERIOD_LABEL_MAX_WIDTH: 335, // px
   NOTE_TEXT_MAX_WIDTH: 920, // px
 
@@ -870,7 +874,6 @@ export const ZEEMAN_SCREEN_VIEW_SETTINGS = {
   CONTROLS_TOP_OFFSET: 20, // px
   SELECTED_DECIMAL_PLACES: 3, // digits
   ENERGY_DECIMAL_PLACES: 8, // digits
-  PERIOD_SIGNIFICANT_FIGURES: 4, // digits
   PRECESSION_X_OFFSET: 70, // px
   PRECESSION_Y_OFFSET: 525, // px
   BOTTOM_OFFSET: 12, // px
@@ -911,10 +914,16 @@ export const ZEEMAN_SCREEN_VIEW_SETTINGS = {
 
 /** Settings for zeeman/view/ZeemanSpectrumNode.ts. Layout lengths are in px; counts and ratios are dimensionless. */
 export const ZEEMAN_SPECTRUM_NODE_SETTINGS = {
-  KEY_DECIMAL_PLACES: 9, // digits
+  KEY_DECIMAL_PLACES: 2, // digits
+  SCALE_LABEL_SIGNIFICANT_FIGURES: 3, // digits
 
+  /** Space between the panels of neighbouring fine-structure lines. */
+  PANEL_GAP: 12,
+  /** Axis range over the largest shift, leaving a margin beyond the outermost line (dimensionless). */
+  RANGE_PADDING: 1.1,
+  CENTER_TICK_LENGTH: 5,
+  SCALE_LABEL_TOP: 92,
   LINK_START_Y: 70,
-  LINK_END_Y: 70,
   LINK_LINE_WIDTH: 2,
   LINK_FONT_SIZE: 10,
   LINK_TOP: 76,
@@ -935,7 +944,6 @@ export const SUPERPOSITION_NUMERICS = {
 /** Layout lengths in px; precision values count digits; factors are dimensionless. */
 export const ZEEMAN_SCREEN_SUMMARY_CONTENT_SETTINGS = {
   DETAILS_SIGNIFICANT_FIGURES: 4, // digits
-  DETAILS_DECIMAL_PLACES: 6, // digits
   G_FACTOR_DECIMAL_PLACES: 4, // digits
 } as const;
 

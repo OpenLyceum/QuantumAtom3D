@@ -137,6 +137,7 @@ export class OrbitalViewportNode extends Node {
         nuclearCharge: wavefunction.nuclearCharge,
         inversePeakAmplitude: peak > 0 ? 1 / Math.sqrt(peak) : 0,
         radius: model.viewHalfWidthProperty.value,
+        stateExtent: model.stateExtentProperty.value,
         coloring: model.sliceColoringProperty.value,
         phaseColormap: phaseColormapProperty.value,
       });
@@ -163,7 +164,7 @@ export class OrbitalViewportNode extends Node {
           planeHandle.centerY = size / 2 - (y * size) / 2;
         },
       ),
-      Multilink.multilink([model.probeFractionProperty], (fraction) => {
+      Multilink.multilink([model.displayedProbeFractionProperty], (fraction) => {
         probeShell.radius = Math.max(ORBITAL_VIEWPORT_NODE_SETTINGS.EPSILON_RADIUS, (fraction * size) / 2);
         probeShell.visible = fraction > 0;
       }),
@@ -256,11 +257,14 @@ export class OrbitalViewportNode extends Node {
         if (!previous) {
           const point = this.globalToLocalPoint(event.pointer.point);
           // The ray's closest approach to the nucleus, divided by view half-width.
-          model.probeFractionProperty.value = Math.min(
+          model.hoverProbeFractionProperty.value = Math.min(
             1,
             Math.hypot((2 * point.x) / size - 1, 1 - (2 * point.y) / size),
           );
         }
+      },
+      exit: () => {
+        model.hoverProbeFractionProperty.value = null;
       },
     });
   }

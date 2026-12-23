@@ -14,6 +14,7 @@ import {
 } from "../../common/model/oscillator/OscillatorStates.js";
 import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../../common/QuantumAtom3DButtonOptions.js";
 import { QUANTUM_ATOM_3D_SLIDER_OPTIONS } from "../../common/QuantumAtom3DControlOptions.js";
+import { angleValueTextOptions, createStateValueTextProperty } from "../../common/view/accessibleValueText.js";
 import { createLeftRightSpinner } from "../../common/view/createLeftRightSpinner.js";
 import { OrbitalColorControl } from "../../common/view/OrbitalColorControl.js";
 import { ResponsiveScreenView } from "../../common/view/ResponsiveScreenView.js";
@@ -36,6 +37,7 @@ export class OscillatorScreenView extends ResponsiveScreenView {
     super({ ...options, screenSummaryContent: new OscillatorScreenSummaryContent(model) });
     const strings = StringManager.getInstance().getOscillatorStrings();
     const orbital = StringManager.getInstance().getOrbitalStrings();
+    const commonA11y = StringManager.getInstance().getCommonA11yStrings();
     const text = (
       value: string | TReadOnlyProperty<string>,
       maxWidth: number = OSCILLATOR_SCREEN_VIEW_SETTINGS.DEFAULT_MAX_WIDTH,
@@ -49,8 +51,8 @@ export class OscillatorScreenView extends ResponsiveScreenView {
       property: typeof model.shellProperty,
       range: TReadOnlyProperty<Range>,
       name: TReadOnlyProperty<string>,
-      offset = 0,
-    ) => createLeftRightSpinner(property, range, name, { offset, minBackgroundWidth: 35 });
+      spinnerOptions: { offset?: number; valueTextProperty?: TReadOnlyProperty<string> } = {},
+    ) => createLeftRightSpinner(property, range, name, { ...spinnerOptions, minBackgroundWidth: 35 });
     this.viewport = new OscillatorViewportNode(
       320,
       model,
@@ -82,6 +84,7 @@ export class OscillatorScreenView extends ResponsiveScreenView {
               shiftKeyboardStep: property === model.zoomProperty ? 1 : Math.PI / 180,
               pageKeyboardStep: property === model.zoomProperty ? 1 : Math.PI / 6,
               ...(property === model.zoomProperty && { constrainValue: (value: number) => roundSymmetric(value) }),
+              ...(property !== model.zoomProperty && angleValueTextOptions(property)),
             }),
           ],
         }),
@@ -97,6 +100,7 @@ export class OscillatorScreenView extends ResponsiveScreenView {
         orientation: "horizontal",
         spacing: OSCILLATOR_SCREEN_VIEW_SETTINGS.MODES_SPACING,
         radioButtonOptions: { radius: OSCILLATOR_SCREEN_VIEW_SETTINGS.MODES_RADIUS },
+        accessibleName: commonA11y.renderModeStringProperty,
       },
     );
     const below = new VBox({
@@ -122,6 +126,7 @@ export class OscillatorScreenView extends ResponsiveScreenView {
         orientation: "horizontal",
         spacing: OSCILLATOR_SCREEN_VIEW_SETTINGS.BASES_SPACING,
         radioButtonOptions: { radius: OSCILLATOR_SCREEN_VIEW_SETTINGS.BASES_RADIUS },
+        accessibleName: StringManager.getInstance().getOscillatorA11yStrings().controls.basisStringProperty,
       },
     );
     const cartLabelProperty = new DerivedProperty(
@@ -132,6 +137,7 @@ export class OscillatorScreenView extends ResponsiveScreenView {
       const s = sphericalStates(N)[index] ?? sphericalStates(N)[0];
       return s ? `(${s.nr},${s.l},${s.m})` : "";
     });
+    const countProperty = new DerivedProperty([model.shellProperty], (N) => oscillatorDegeneracy(N));
     const controls = new VBox({
       align: "left",
       spacing: OSCILLATOR_SCREEN_VIEW_SETTINGS.CONTROLS_SPACING,
@@ -148,7 +154,14 @@ export class OscillatorScreenView extends ResponsiveScreenView {
           spacing: OSCILLATOR_SCREEN_VIEW_SETTINGS.CONTROLS_ITEM_3_SPACING,
           children: [
             text(strings.cartStateStringProperty),
-            spinner(model.cartesianIndexProperty, model.indexRangeProperty, strings.cartStateStringProperty, 1),
+            spinner(model.cartesianIndexProperty, model.indexRangeProperty, strings.cartStateStringProperty, {
+              offset: 1,
+              valueTextProperty: createStateValueTextProperty(
+                model.cartesianIndexProperty,
+                countProperty,
+                cartLabelProperty,
+              ),
+            }),
             text(cartLabelProperty),
           ],
         }),
@@ -156,7 +169,14 @@ export class OscillatorScreenView extends ResponsiveScreenView {
           spacing: OSCILLATOR_SCREEN_VIEW_SETTINGS.CONTROLS_ITEM_4_SPACING,
           children: [
             text(strings.sphereStateStringProperty),
-            spinner(model.sphericalIndexProperty, model.indexRangeProperty, strings.sphereStateStringProperty, 1),
+            spinner(model.sphericalIndexProperty, model.indexRangeProperty, strings.sphereStateStringProperty, {
+              offset: 1,
+              valueTextProperty: createStateValueTextProperty(
+                model.sphericalIndexProperty,
+                countProperty,
+                sphereLabelProperty,
+              ),
+            }),
             text(sphereLabelProperty),
           ],
         }),

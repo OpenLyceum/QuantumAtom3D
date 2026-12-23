@@ -14,6 +14,7 @@ import {
   QUANTUM_ATOM_3D_CHECKBOX_OPTIONS,
   QUANTUM_ATOM_3D_SLIDER_OPTIONS,
 } from "../../common/QuantumAtom3DControlOptions.js";
+import { angleValueTextOptions } from "../../common/view/accessibleValueText.js";
 import { createLeftRightSpinner } from "../../common/view/createLeftRightSpinner.js";
 import { ResponsiveScreenView } from "../../common/view/ResponsiveScreenView.js";
 import { StringManager } from "../../i18n/StringManager.js";
@@ -74,6 +75,7 @@ export class AngularMomentumScreenView extends ResponsiveScreenView {
         orientation: "horizontal",
         spacing: ANGULAR_MOMENTUM_SCREEN_VIEW_SETTINGS.J_CONTROL_SPACING,
         radioButtonOptions: { radius: ANGULAR_MOMENTUM_SCREEN_VIEW_SETTINGS.J_CONTROL_RADIUS },
+        accessibleName: StringManager.getInstance().getAngularMomentumA11yStrings().controls.branchStringProperty,
       },
     );
     const mjControl = new HBox({
@@ -135,6 +137,7 @@ export class AngularMomentumScreenView extends ResponsiveScreenView {
           accessibleName: strings.phaseStringProperty,
           keyboardStep: Math.PI / 36,
           shiftKeyboardStep: Math.PI / 180,
+          ...angleValueTextOptions(model.phaseProperty),
         }),
       ],
       left: diagram.left,

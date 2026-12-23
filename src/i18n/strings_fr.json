@@ -3,7 +3,7 @@
   "screens": {
     "orbitals": "Orbitales",
     "superposition": "Superposition",
-    "angularMomentum": "Moment angulaire",
+    "angularMomentum": "Moment cinétique",
     "zeeman": "Zeeman",
     "oscillator": "Oscillateur 3D"
   },
@@ -109,8 +109,11 @@
     "stationary": "Densité stationnaire : les états occupés ont la même énergie.",
     "pair": "Deux premiers états",
     "allowed": "Transition dipolaire permise (z, Δm = 0)",
-    "allowedTransverse": "Transition dipolaire permise (xy, |Δm| = 1 ; ⟨z⟩ = 0)",
+    "allowedTransverse": "Transition dipolaire permise (xy, |Δm| = 1)",
     "forbidden": "Transition dipolaire interdite",
+    "zeroMeanZ": "⟨z⟩ = 0",
+    "otherTerms": "Cette règle ne concerne que les deux premiers états. D’autres termes contribuent aussi.",
+    "otherTermsBeat": "D’autres termes ont des énergies différentes : la densité bat toujours.",
     "normalization": "L’état combiné est normalisé automatiquement. Les points sont des échantillons de probabilité, pas des trajectoires.",
     "meanRadius": "⟨r⟩ ({{unit}})",
     "meanZ": "⟨z⟩ ({{unit}})",
@@ -151,6 +154,8 @@
     "cap": "Champ faible : déplacement magnétique maximal ≤ 5 % du plus petit écart de structure fine.",
     "capHelp": "Le curseur va de zéro à la limite indiquée. Le mode, la raie et la charge modifient cette limite.",
     "spectrum": "Positions spectrales (nm)",
+    "spectrumScale": "Bords de l’axe : ±{{range}} pm du centre",
+    "spectrumMagnifiedScale": "Bords : ±{{range}} pm de chaque centre ; échelle ×{{factor}}",
     "period": "Période de Larmor",
     "off": "B = 0 : aucune précession de Larmor",
     "note": "Positions seules ; intensités, déplacements de Lamb et hyperfins omis. Vitesse de précession illustrative."
@@ -167,6 +172,11 @@
     "note": "Colonnes : (nᵣ,l,m) ; lignes : (nₓ,nᵧ,n_z). Oscillateur SU(3), hydrogène SO(4). Isosurface : environ 90 %."
   },
   "a11y": {
+    "common": {
+      "renderMode": "Mode de rendu 3D",
+      "degreesPattern": "{{value}} degrés",
+      "stateSelectorPattern": "{{index}} sur {{count}} : {{state}}"
+    },
     "orbitals": {
       "screenSummary": {
         "playArea": "Explorez l’orbitale en volume, en points de probabilité ou par une isosurface à 90 % ou 95 %. Le graphique radial partage une sonde avec la vue 3D. La coupe montre le plan sélectionné.",
@@ -174,6 +184,7 @@
         "interactionHint": "Changez n, l et m pour voir comment la taille, la forme et les nœuds de l'orbitale changent. Glissez ou utilisez les flèches pour tourner. Plus et moins règlent le zoom. Les curseurs d’azimut et d’élévation tournent aussi la vue."
       },
       "currentDetails": "{{state}} de {{ion}}. Énergie {{energy}} électronvolts. Rayon moyen {{radius}} {{unit}}. {{radialNodes}} nœuds radiaux et {{angularNodes}} nœuds angulaires. {{nodeDetails}}",
+      "readoutsPattern": "Moyenne du rayon au carré {{meanSquare}} {{unit}} au carré. Rayon quadratique moyen {{rms}} {{unit}}. Rayon le plus probable {{peak}} {{unit}}.",
       "controls": {
         "principal": "Nombre quantique principal n",
         "principalHelp": "De 1 à 5. Fixe l'énergie et la taille globale de l'orbitale.",
@@ -189,7 +200,9 @@
         "coloring": "Couleur de l’orbitale",
         "complexBasis": "Harmoniques sphériques complexes Y l m",
         "realBasis": "Orbitales réelles comme p x et d x y",
-        "nuclearCharge": "Charge nucléaire Z"
+        "nuclearCharge": "Charge nucléaire Z",
+        "enclosedFraction": "Probabilité contenue dans l’isosurface",
+        "detailView": "Vue détaillée"
       },
       "responses": {
         "orbitalUpdatedPattern": "Orbitale mise à jour : {{details}}"
@@ -202,6 +215,7 @@
         "interactionHint": "Lancez, suspendez ou avancez pas à pas. Les flèches tournent la vue 3D sélectionnée ; plus et moins règlent le zoom. Les curseurs permettent aussi le contrôle au clavier."
       },
       "currentDetails": "{{count}} états distincts occupés. Temps {{time}} femtosecondes. Position z moyenne {{z}} {{unit}} et rayon moyen {{r}} {{unit}}.",
+      "pairBeatPattern": "{{pair}} : période de battement {{period}} femtosecondes, fréquence {{frequency}} pétahertz, longueur d’onde {{wavelength}} nanomètres",
       "responses": {
         "stateUpdatedPattern": "Superposition mise à jour : {{count}} états occupés."
       }
@@ -213,6 +227,9 @@
         "interactionHint": "Les vecteurs illustrent le modèle vectoriel quantique. La vitesse est illustrative."
       },
       "currentDetails": "l = {{l}}; m = {{m}}; j = {{j}}; mⱼ = {{mj}}. Normes en ℏ : L={{L}}, S={{S}}, J={{J}}. Produit orbital ΔLₓ ΔLᵧ / ℏ²={{uncertainty}} ; un tiret indique sans objet.",
+      "controls": {
+        "branch": "Moment cinétique total j"
+      },
       "responses": {
         "spinIncluded": "Spin inclus : moment cinétique total j et projection mⱼ actifs.",
         "spinExcluded": "Moment cinétique orbital seul : l et m actifs."
@@ -225,6 +242,19 @@
         "interactionHint": "Selon le champ, seules les composantes sigma sont visibles. Le mode anomal limite le champ au régime faible indiqué."
       },
       "currentDetails": "Champ {{field}} teslas, limite {{cap}} teslas. {{count}} positions spectrales distinctes. Plage de longueurs d’onde de {{minimum}} à {{maximum}} nm. État supérieur sélectionné : {{state}}.",
+      "transitions": {
+        "listPattern": "Transitions depuis le niveau supérieur sélectionné : {{transitions}}.",
+        "itemPattern": "{{polarization}} vers {{state}}",
+        "none": "Aucune transition visible depuis le niveau supérieur sélectionné.",
+        "pi": "pi",
+        "sigmaPlus": "sigma plus",
+        "sigmaMinus": "sigma moins"
+      },
+      "controls": {
+        "mode": "Modèle Zeeman",
+        "series": "Raie spectrale",
+        "fieldPattern": "{{value}} tesla"
+      },
       "responses": {
         "modeNormal": "Effet Zeeman normal sans spin actif.",
         "modeAnomalous": "Effet Zeeman anomal avec structure fine actif."
@@ -237,6 +267,9 @@
         "interactionHint": "La couleur représente le module au carré. Le coefficient complexe est lu séparément. Les deux bases décrivent la même couche dégénérée."
       },
       "currentDetails": "N={{N}}; E={{energy}} ℏω; d={{count}}; {{basis}}. (nₓ,nᵧ,n_z)=({{cart}}); (nᵣ,l,m)=({{sphere}}); ⟨cart|sph⟩={{re}} + ({{im}})i.",
+      "controls": {
+        "basis": "Base affichée dans la vue 3D"
+      },
       "responses": {
         "shellOrBasisUpdatedPattern": "Oscillateur mis à jour : couche N={{N}}, dégénérescence {{count}}, base {{basis}}."
       }

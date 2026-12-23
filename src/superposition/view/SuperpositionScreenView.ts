@@ -1,6 +1,7 @@
 /** Coherent-state mixer, animated 3D view and expectation-value history. */
 import { DerivedProperty, type NumberProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { Bounds2, Dimension2, type Range, roundSymmetric, toFixed } from "scenerystack/dot";
+import { StringUtils } from "scenerystack/phetcommon";
 import { AlignBox, HBox, Node, RichText, Text, VBox } from "scenerystack/scenery";
 import { PhetFont, ResetAllButton, TimeControlNode } from "scenerystack/scenery-phet";
 import type { ScreenViewOptions } from "scenerystack/sim";
@@ -15,6 +16,7 @@ import {
   LIGHT_SURFACE_TEXT_FILL,
 } from "../../common/QuantumAtom3DButtonOptions.js";
 import { QUANTUM_ATOM_3D_SLIDER_OPTIONS } from "../../common/QuantumAtom3DControlOptions.js";
+import { angleValueTextOptions } from "../../common/view/accessibleValueText.js";
 import { DEFAULT_LENGTH_UNIT_PROPERTY } from "../../common/view/DisplayDefaults.js";
 import { formatLength, lengthUnitSymbol } from "../../common/view/formatters.js";
 import { OrbitalColorControl } from "../../common/view/OrbitalColorControl.js";
@@ -48,6 +50,8 @@ export class SuperpositionScreenView extends ResponsiveScreenView {
     const unitProperty = options.preferences?.lengthUnitProperty ?? DEFAULT_LENGTH_UNIT_PROPERTY;
     const strings = StringManager.getInstance().getSuperpositionStrings();
     const orbital = StringManager.getInstance().getOrbitalStrings();
+    const a11y = StringManager.getInstance().getSuperpositionA11yStrings();
+    const commonA11y = StringManager.getInstance().getCommonA11yStrings();
     const text = (
       value: string | TReadOnlyProperty<string>,
       maxWidth: number = SUPERPOSITION_SCREEN_VIEW_SETTINGS.DEFAULT_MAX_WIDTH,
@@ -70,6 +74,8 @@ export class SuperpositionScreenView extends ResponsiveScreenView {
           pageKeyboardStep: 1,
           constrainValue: (v: number) => roundSymmetric(v),
         }),
+        ...((property === viewport.camera.yawProperty || property === viewport.camera.pitchProperty) &&
+          angleValueTextOptions(property)),
       });
     this.viewport = new SuperpositionViewportNode(
       SIZE,
@@ -108,6 +114,7 @@ export class SuperpositionScreenView extends ResponsiveScreenView {
         orientation: "horizontal",
         spacing: SUPERPOSITION_SCREEN_VIEW_SETTINGS.MODES_SPACING,
         radioButtonOptions: { radius: SUPERPOSITION_SCREEN_VIEW_SETTINGS.MODES_RADIUS },
+        accessibleName: commonA11y.renderModeStringProperty,
       },
     );
     const coloring = new OrbitalColorControl(
@@ -294,28 +301,64 @@ export class SuperpositionScreenView extends ResponsiveScreenView {
         strings.allowedStringProperty,
         strings.allowedTransverseStringProperty,
         strings.forbiddenStringProperty,
+        strings.zeroMeanZStringProperty,
+        strings.otherTermsStringProperty,
+        strings.otherTermsBeatStringProperty,
+        a11y.pairBeatPatternStringProperty,
       ],
-      (dynamics, empty, stationary, pair, allowed, allowedTransverse, forbidden) => {
+      (
+        dynamics,
+        empty,
+        stationary,
+        pair,
+        allowed,
+        allowedTransverse,
+        forbidden,
+        zeroMeanZ,
+        otherTerms,
+        otherTermsBeat,
+        spokenPattern,
+      ): { visible: string; spoken: string } => {
         if (dynamics.kind === "empty") {
-          return empty;
+          return { visible: empty, spoken: empty };
         }
         if (dynamics.kind === "stationary") {
-          return stationary;
+          return { visible: stationary, spoken: stationary };
         }
         if (dynamics.kind === "degenerate") {
-          return `${pair}: ΔE = 0`;
+          return {
+            visible: `${pair}: ΔE = 0<br>${otherTermsBeat}`,
+            spoken: `${pair}: ΔE = 0. ${otherTermsBeat}`,
+          };
         }
-        const period = atomicTimeToFs(dynamics.period);
-        const rule =
+        const places = SUPERPOSITION_SCREEN_VIEW_SETTINGS.STATUS_DECIMAL_PLACES;
+        const femtoseconds = atomicTimeToFs(dynamics.period);
+        const period = toFixed(femtoseconds, places);
+        const frequency = toFixed(1 / femtoseconds, places);
+        const wavelength = toFixed(wavelengthNmForEnergy(dynamics.energyGap), 1);
+        const pairRule =
           dynamics.dipolePolarization === "z"
             ? allowed
             : dynamics.dipolePolarization === "xy"
               ? allowedTransverse
               : forbidden;
-        return `${pair}: T = ${toFixed(period, SUPERPOSITION_SCREEN_VIEW_SETTINGS.STATUS_DECIMAL_PLACES)} fs, f = ${toFixed(1 / period, SUPERPOSITION_SCREEN_VIEW_SETTINGS.STATUS_DECIMAL_PLACES)} PHz, λ = ${toFixed(wavelengthNmForEnergy(dynamics.energyGap), 1)} nm<br>${rule}`;
+        // ⟨z⟩ belongs to the whole state. The pair fixes it only when there are no other terms.
+        const isZeroMeanZ = dynamics.dipolePolarization === "xy" && !dynamics.hasOtherTerms;
+        const rules = [
+          isZeroMeanZ ? `${pairRule}; ${zeroMeanZ}` : pairRule,
+          ...(dynamics.hasOtherTerms ? [otherTerms] : []),
+        ];
+        return {
+          visible: [`${pair}: T = ${period} fs, f = ${frequency} PHz, λ = ${wavelength} nm`, ...rules].join("<br>"),
+          spoken: [StringUtils.fillIn(spokenPattern, { pair, period, frequency, wavelength }), ...rules].join(". "),
+        };
       },
     );
-    const statusLabel = text(statusProperty, SUPERPOSITION_SCREEN_VIEW_SETTINGS.STATUS_LABEL_MAX_WIDTH);
+    const statusLabel = text(
+      new DerivedProperty([statusProperty], ({ visible }) => visible),
+      SUPERPOSITION_SCREEN_VIEW_SETTINGS.STATUS_LABEL_MAX_WIDTH,
+    );
+    statusLabel.accessibleParagraph = new DerivedProperty([statusProperty], ({ spoken }) => spoken);
     statusLabel.left = rightX;
     statusLabel.top = this.layoutBounds.minY + SUPERPOSITION_SCREEN_VIEW_SETTINGS.STATUS_LABEL_TOP;
     const chart = new ExpectationTimeSeriesNode(
@@ -345,7 +388,7 @@ export class SuperpositionScreenView extends ResponsiveScreenView {
       children: [viewport, timeLabel, below, mixer, normalization, statusLabel, chart, reset],
     });
     this.addChild(content);
-    this.pdomPlayAreaNode.pdomOrder = [viewport];
+    this.pdomPlayAreaNode.pdomOrder = [viewport, statusLabel];
     this.pdomControlAreaNode.pdomOrder = [mixer, below, reset];
     this.setResponsiveContent(content, [
       [viewport, timeLabel],

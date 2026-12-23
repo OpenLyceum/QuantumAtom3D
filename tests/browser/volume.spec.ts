@@ -132,7 +132,7 @@ for (const forceCpu of [true, false]) {
     })()`);
     await page.mouse.move(position.x, position.y);
     await expect
-      .poll(() => page.evaluate<number>(`(${screen.toString()})().model.probeFractionProperty.value`))
+      .poll(() => page.evaluate<number>(`(${screen.toString()})().model.displayedProbeFractionProperty.value`))
       .toBeCloseTo(0.5, 2);
     await page.getByRole("button", { name: "Reset All" }).press("Space");
     expect(await page.evaluate(`(${screen.toString()})().model.probeFractionProperty.value`)).toBe(0);

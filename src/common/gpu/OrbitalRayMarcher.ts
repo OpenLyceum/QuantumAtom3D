@@ -13,7 +13,7 @@ import type { ComplexSample } from "../model/math/sphericalHarmonics.js";
 import { Wavefunction } from "../model/orbital/Wavefunction.js";
 import { COLOR_LUT_SIZE } from "../view/Colormaps.js";
 import type { CameraFrame } from "../view/OrbitCamera.js";
-import { type OrbitalScene, pixelJitter, RENDER_STEPS, VOLUME_OPACITY_GAIN } from "./OrbitalScene.js";
+import { type OrbitalScene, opacityPerRadius, pixelJitter, RENDER_STEPS } from "./OrbitalScene.js";
 import { compositeSurfaces, surfaceEvents } from "./SurfaceOverlays.js";
 
 /** Accumulated opacity past which the march stops; the rest cannot show. */
@@ -61,7 +61,7 @@ export class OrbitalRayMarcher {
       compositeSurfaces(events, hit, out);
       return;
     }
-    const stepOpacity = ((this.scene.opacityGain ?? VOLUME_OPACITY_GAIN) * step) / radius;
+    const stepOpacity = (opacityPerRadius(this.scene) * step) / radius;
     let transmittance = 1;
     let eventIndex = 0;
     const compositeUntil = (limit: number) => {

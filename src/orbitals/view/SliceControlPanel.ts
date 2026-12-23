@@ -18,7 +18,9 @@ import {
   QUANTUM_ATOM_3D_SLIDER_OPTIONS,
 } from "../../common/QuantumAtom3DControlOptions.js";
 import { QuantumAtom3DPanel } from "../../common/QuantumAtom3DPanel.js";
+import { lengthValueTextOptions } from "../../common/view/accessibleValueText.js";
 import { StringManager } from "../../i18n/StringManager.js";
+import type { LengthUnit } from "../../preferences/QuantumAtom3DPreferencesModel.js";
 import QuantumAtom3DColors from "../../QuantumAtom3DColors.js";
 
 const LABEL_FONT = new PhetFont(SLICE_CONTROL_PANEL_SETTINGS.LABEL_FONT_SIZE);
@@ -32,7 +34,7 @@ const OFFSET_KEYBOARD_STEP: number = SLICE_CONTROL_PANEL_SETTINGS.OFFSET_KEYBOAR
 const OFFSET_SHIFT_KEYBOARD_STEP: number = SLICE_CONTROL_PANEL_SETTINGS.OFFSET_SHIFT_KEYBOARD_STEP;
 
 export class SliceControlPanel extends QuantumAtom3DPanel {
-  public constructor(model: OrbitalsModel) {
+  public constructor(model: OrbitalsModel, unitProperty: TReadOnlyProperty<LengthUnit>) {
     const strings = StringManager.getInstance().getOrbitalStrings().slice;
     const a11y = StringManager.getInstance().getOrbitalsA11yStrings().controls;
     const label = (property: TReadOnlyProperty<string>) =>
@@ -59,6 +61,7 @@ export class SliceControlPanel extends QuantumAtom3DPanel {
       shiftKeyboardStep: OFFSET_SHIFT_KEYBOARD_STEP,
       accessibleName: strings.offsetStringProperty,
       accessibleHelpText: a11y.offsetHelpStringProperty,
+      ...lengthValueTextOptions(model.sliceOffsetFractionProperty, model.viewHalfWidthProperty, unitProperty),
     });
 
     const content = new VBox({

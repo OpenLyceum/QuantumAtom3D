@@ -47,6 +47,7 @@ function dipolePolarization(a: OrbitalTerm, b: OrbitalTerm): DipolePolarization 
 export type SuperpositionDynamics =
   | { kind: "empty" }
   | { kind: "stationary" }
+  /** The leading pair shares one energy, but another term does not, so the density still beats. */
   | { kind: "degenerate" }
   | {
       kind: "beating";
@@ -54,6 +55,8 @@ export type SuperpositionDynamics =
       period: number;
       isDipoleAllowed: boolean;
       dipolePolarization: DipolePolarization;
+      /** Whether further terms contribute, so that the pair does not describe the whole state. */
+      hasOtherTerms: boolean;
     };
 
 /** Classify the leading coefficient pair for the status readout. */
@@ -77,5 +80,6 @@ export function superpositionDynamics(terms: readonly OrbitalTerm[], nuclearChar
     period: (2 * Math.PI) / energyGap,
     isDipoleAllowed: polarization !== "none",
     dipolePolarization: polarization,
+    hasOtherTerms: terms.length > 2,
   };
 }

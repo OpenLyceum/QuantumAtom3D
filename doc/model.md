@@ -134,7 +134,10 @@ Allowed lines have $\Delta l=\pm1$ and, with spin, $\Delta j=0,\pm1$.
 For emission $q=m_{\rm upper}-m_{\rm lower}=0,\pm1$ labels π and σ±.
 Looking along the field removes π. The level diagram magnifies the splitting
 within groups and follows the selected upper sublevel. The wavelength spectrum
-includes all allowed lines for the viewing direction, without intensities.
+includes all allowed lines for the viewing direction, without intensities. In
+anomalous mode each fine-structure line has its own panel, centred on its
+zero-field wavelength. All panels share one magnified scale, printed below them,
+because the capped shifts are invisible on an axis spanning the fine structure.
 
 ## 3D Oscillator
 

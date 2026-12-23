@@ -10,6 +10,7 @@ import type { OrbitalsModel } from "../../common/model/orbital/OrbitalsModel.js"
 import { RENDER_MODES } from "../../common/model/orbital/RenderMode.js";
 import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../../common/QuantumAtom3DButtonOptions.js";
 import { QUANTUM_ATOM_3D_SLIDER_OPTIONS } from "../../common/QuantumAtom3DControlOptions.js";
+import { angleValueTextOptions, lengthValueTextOptions } from "../../common/view/accessibleValueText.js";
 import { DEFAULT_LENGTH_UNIT_PROPERTY } from "../../common/view/DisplayDefaults.js";
 import { formatLength, lengthUnitSymbol } from "../../common/view/formatters.js";
 import { OrbitalAngularDetailNode } from "../../common/view/OrbitalAngularDetailNode.js";
@@ -53,6 +54,7 @@ export class OrbitalsScreenView extends ResponsiveScreenView {
     const { phaseColormapProperty } = options;
     const unitProperty = options.preferences?.lengthUnitProperty ?? DEFAULT_LENGTH_UNIT_PROPERTY;
     const strings = StringManager.getInstance().getOrbitalStrings();
+    const a11y = StringManager.getInstance().getOrbitalsA11yStrings().controls;
     const label = (
       text: TReadOnlyProperty<string>,
       maxWidth: number = ORBITALS_SCREEN_VIEW_SETTINGS.DEFAULT_MAX_WIDTH,
@@ -106,6 +108,7 @@ export class OrbitalsScreenView extends ResponsiveScreenView {
               keyboardStep: Math.PI / 36,
               shiftKeyboardStep: Math.PI / 180,
               accessibleName: name,
+              ...angleValueTextOptions(property),
             }),
           ],
         }),
@@ -126,6 +129,7 @@ export class OrbitalsScreenView extends ResponsiveScreenView {
         orientation: "horizontal",
         spacing: ORBITALS_SCREEN_VIEW_SETTINGS.MODES_SPACING,
         radioButtonOptions: { radius: ORBITALS_SCREEN_VIEW_SETTINGS.MODES_RADIUS },
+        accessibleName: StringManager.getInstance().getCommonA11yStrings().renderModeStringProperty,
       },
     );
     const fraction = new AquaRadioButtonGroup(
@@ -140,6 +144,7 @@ export class OrbitalsScreenView extends ResponsiveScreenView {
         orientation: "horizontal",
         spacing: ORBITALS_SCREEN_VIEW_SETTINGS.FRACTION_SPACING,
         radioButtonOptions: { radius: ORBITALS_SCREEN_VIEW_SETTINGS.FRACTION_RADIUS },
+        accessibleName: a11y.enclosedFractionStringProperty,
       },
     );
     model.renderModeProperty.link((mode) => {
@@ -185,6 +190,7 @@ export class OrbitalsScreenView extends ResponsiveScreenView {
         orientation: "horizontal",
         spacing: ORBITALS_SCREEN_VIEW_SETTINGS.DETAIL_CHOICE_SPACING,
         radioButtonOptions: { radius: ORBITALS_SCREEN_VIEW_SETTINGS.DETAIL_CHOICE_RADIUS },
+        accessibleName: a11y.detailViewStringProperty,
       },
     );
     detailChoice.left = viewport.right + COLUMN_GAP;
@@ -193,11 +199,19 @@ export class OrbitalsScreenView extends ResponsiveScreenView {
     const chart = new RadialDistributionChartNode(DETAIL_SIZE, CHART_HEIGHT, {
       summaryProperty: model.summaryProperty,
       maxRadiusProperty: model.viewHalfWidthProperty,
-      probeFractionProperty: model.probeFractionProperty,
+      probe: {
+        fractionProperty: model.displayedProbeFractionProperty,
+        hoverFractionProperty: model.hoverProbeFractionProperty,
+      },
       lengthUnitProperty: unitProperty,
     });
     const probeValueProperty = new DerivedProperty(
-      [model.probeFractionProperty, model.viewHalfWidthProperty, strings.volume.probeStringProperty, unitProperty],
+      [
+        model.displayedProbeFractionProperty,
+        model.viewHalfWidthProperty,
+        strings.volume.probeStringProperty,
+        unitProperty,
+      ],
       (probeFraction, width, name, unit) =>
         `${name}: ${formatLength(probeFraction * width, unit)} ${lengthUnitSymbol(unit)}`,
     );
@@ -213,6 +227,7 @@ export class OrbitalsScreenView extends ResponsiveScreenView {
           shiftKeyboardStep: ORBITALS_SCREEN_VIEW_SETTINGS.PROBE_CONTROL_SHIFT_KEYBOARD_STEP,
           accessibleName: strings.volume.probeStringProperty,
           accessibleHelpText: strings.volume.probeHelpStringProperty,
+          ...lengthValueTextOptions(model.probeFractionProperty, model.viewHalfWidthProperty, unitProperty),
         }),
       ],
     });
@@ -234,7 +249,7 @@ export class OrbitalsScreenView extends ResponsiveScreenView {
       phaseColormapProperty,
       nodesVisibleProperty: model.nodesVisibleProperty,
     });
-    const sliceControls = new SliceControlPanel(model);
+    const sliceControls = new SliceControlPanel(model, unitProperty);
     const slicePanel = new VBox({
       children: [heatmap, sliceControls],
       spacing: GAP,

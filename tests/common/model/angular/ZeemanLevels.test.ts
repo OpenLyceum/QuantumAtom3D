@@ -49,6 +49,23 @@ describe("fine-structure Zeeman physics", () => {
     const shift = wavelengthNmForEnergy(photon) - wavelengthNmForEnergy(photon + teslaToAtomicField(1) / 2);
     expect(shift).toBeCloseTo(0.0201, 4);
   });
+  it("counts the same positions at any nonzero field, and only the fine-structure lines at zero field", () => {
+    for (const z of [1, 6]) {
+      const cap = weakFieldCap(3, 2, z);
+      const count = (field: number) =>
+        distinctPhotonEnergies(
+          zeemanTransitions(
+            zeemanLevels(3, z, field, "anomalous"),
+            zeemanLevels(2, z, field, "anomalous"),
+            "anomalous",
+          ),
+        ).length;
+      for (const fraction of [0.001, 0.003, 0.5, 1]) {
+        expect(count(fraction * cap)).toBe(44);
+      }
+      expect(count(0)).toBe(5);
+    }
+  });
   it("caps the fine-structure perturbation conservatively and scales approximately as Z^4", () => {
     const cap = weakFieldCap(3, 2, 1);
     expect(atomicFieldToTesla(cap)).toBeLessThan(0.01);

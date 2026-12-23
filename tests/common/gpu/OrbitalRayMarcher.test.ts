@@ -1,11 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { OrbitalRayMarcher } from "../../../src/common/gpu/OrbitalRayMarcher.js";
-import { type OrbitalScene, PARAMS_BYTES, packParams, pixelJitter } from "../../../src/common/gpu/OrbitalScene.js";
+import {
+  type OrbitalScene,
+  opacityPerRadius,
+  PARAMS_BYTES,
+  packParams,
+  pixelJitter,
+} from "../../../src/common/gpu/OrbitalScene.js";
 import { orbitalTerms } from "../../../src/common/model/orbital/OrbitalCatalog.js";
+import { OrbitalsModel } from "../../../src/common/model/orbital/OrbitalsModel.js";
 import { peakDensity } from "../../../src/common/model/orbital/PeakDensity.js";
 import { Wavefunction } from "../../../src/common/model/orbital/Wavefunction.js";
 import { createColorLuts } from "../../../src/common/view/Colormaps.js";
 import { orbitCameraFrame, projectToScreen } from "../../../src/common/view/OrbitCamera.js";
+import { SuperpositionModel } from "../../../src/superposition/model/SuperpositionModel.js";
 
 function scene(n: number, l: number, m: number, coloring: "phase" | "density" = "phase"): OrbitalScene {
   const terms = orbitalTerms(n, l, m, "real");
@@ -81,6 +89,84 @@ describe("OrbitalRayMarcher", () => {
     expect(middle).toBeGreaterThan(brightness(rgb));
     marcher.shade(0, 0, resolution, rgb); // corner: outside the sphere
     expect(brightness(rgb)).toBe(0);
+  });
+});
+
+describe("volume brightness", () => {
+  const luts = createColorLuts("uniform");
+  const frame = orbitCameraFrame(0.43, 0.27);
+
+  /** Brightest channel over the central region, at the resolution of a refined CPU frame. */
+  function peakBrightness(target: OrbitalScene): number {
+    const marcher = new OrbitalRayMarcher(target, frame, luts);
+    const resolution = 257;
+    const rgb = [0, 0, 0];
+    let peak = 0;
+    for (let y = 96; y <= 160; y++) {
+      for (let x = 96; x <= 160; x++) {
+        marcher.shade(x, y, resolution, rgb);
+        peak = Math.max(peak, ...rgb);
+      }
+    }
+    return peak;
+  }
+
+  function orbitalScene(n: number, l: number, nuclearCharge: number, zoomLevel = 0): OrbitalScene {
+    const model = new OrbitalsModel();
+    model.quantumNumbers.set(n, l, 0);
+    model.nuclearChargeProperty.value = nuclearCharge;
+    model.zoomLevelProperty.value = zoomLevel;
+    const wavefunction = model.wavefunctionProperty.value;
+    const result: OrbitalScene = {
+      terms: wavefunction.terms,
+      nuclearCharge,
+      inversePeakAmplitude: 1 / Math.sqrt(peakDensity(wavefunction)),
+      radius: model.viewHalfWidthProperty.value,
+      stateExtent: model.stateExtentProperty.value,
+      coloring: "phase",
+      phaseColormap: "uniform",
+    };
+    model.dispose();
+    return result;
+  }
+
+  it("does not fade as Z shrinks the orbital inside the fixed view", () => {
+    for (const [n, l] of [
+      [1, 0],
+      [2, 1],
+      [3, 0],
+      [5, 0],
+    ] as const) {
+      const ratio = peakBrightness(orbitalScene(n, l, 6)) / peakBrightness(orbitalScene(n, l, 1));
+      expect(ratio, `n=${n}, l=${l}`).toBeGreaterThan(0.8);
+      expect(ratio, `n=${n}, l=${l}`).toBeLessThan(1.5);
+    }
+  });
+
+  it("does not fade when zooming in", () => {
+    for (const nuclearCharge of [1, 6]) {
+      expect(peakBrightness(orbitalScene(3, 0, nuclearCharge, 3))).toBeGreaterThan(
+        0.8 * peakBrightness(orbitalScene(3, 0, nuclearCharge)),
+      );
+    }
+  });
+
+  it("keeps the superposition's extent proportional to 1/Z and independent of zoom", () => {
+    const model = new SuperpositionModel();
+    const extent = model.stateExtentProperty.value;
+    expect(extent).toBe(model.viewHalfWidthProperty.value);
+    model.zoomProperty.value = 2;
+    model.nuclearChargeProperty.value = 6;
+    expect(model.stateExtentProperty.value).toBeCloseTo(extent / 6, 12);
+    model.dispose();
+  });
+
+  it("uploads the same opacity to the shader that the CPU renderer uses", () => {
+    const buffer = new ArrayBuffer(PARAMS_BYTES);
+    const example = orbitalScene(1, 0, 6);
+    packParams(example, frame, 512, buffer);
+    expect(new Float32Array(buffer)[14]).toBeCloseTo(opacityPerRadius(example), 5);
+    expect(opacityPerRadius(example) / opacityPerRadius(orbitalScene(1, 0, 1))).toBeCloseTo(6, 6);
   });
 });
 

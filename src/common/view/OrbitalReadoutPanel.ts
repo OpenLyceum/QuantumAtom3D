@@ -148,6 +148,16 @@ export class OrbitalReadoutPanel extends QuantumAtom3DPanel {
     });
 
     super(content, options);
+    this.accessibleParagraph = derive(
+      StringManager.getInstance().getOrbitalsA11yStrings().readoutsPatternStringProperty,
+      (summary, pattern) =>
+        StringUtils.fillIn(pattern, {
+          meanSquare: formatLength(summary.meanSquareRadius, unitProperty.value, 2),
+          rms: formatLength(summary.rmsRadius, unitProperty.value),
+          peak: formatLength(summary.mostProbableRadius, unitProperty.value),
+          unit: lengthUnitSymbol(unitProperty.value),
+        }),
+    );
     this.contentNode = content;
     this.disposables = disposables;
   }

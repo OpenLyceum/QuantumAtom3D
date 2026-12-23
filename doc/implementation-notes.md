@@ -49,7 +49,13 @@ The volume pass takes up to 128 ray steps. The isosurface renderer refines the
 first threshold crossing. Radial spheres, half-cones, planes and the exact slice
 intersection are separate ray events. GPU dot fragments composite foreground
 events individually so translucent nodes remain visible. The radial probe is a
-projected silhouette. Hover uses closest approach to the nucleus.
+projected silhouette. Hover uses closest approach to the nucleus and is temporary:
+it overrides the slider's radius until the pointer leaves.
+
+Volume opacity is measured against `stateExtent`, the radius enclosing nearly all
+of the state at the current charge, or the view radius when zoomed in further.
+Measured against the view radius alone, states fade as they shrink with Z.
+`opacityPerRadius` applies this for both renderers.
 
 The 128 × 128 heatmap normalizes to the slice peak, while the embedded plane
 uses the state's scale. `SliceNodalCurves` supplies analytic intersections.
@@ -82,7 +88,8 @@ upload. `SuperpositionExpectations.ts` caches unit-charge radial matrix elements
 using Simpson integration over 4,096 intervals for off-diagonal elements. Apply
 angular selection rules and divide by Z. `ExpectationTimeSeriesNode` keeps the
 last 600 samples. The pair readout uses insertion order after combination and
-labels `z` (`Δm = 0`) versus `xy` (`|Δm| = 1`, `⟨z⟩ = 0`) dipole polarization.
+labels `z` (`Δm = 0`) versus `xy` (`|Δm| = 1`) dipole polarization. It states
+`⟨z⟩ = 0` only for two-term states and says when other terms contribute.
 
 **Angular Momentum.** `VectorModel.ts` constructs the transverse basis around J,
 projects L onto J and obtains S by subtraction. The phase control, playback and
@@ -95,6 +102,9 @@ g m. The extra factor of one half in the atomic-unit energy shift makes the boun
 5%. `ZeemanModel` stores a fraction of the cap and derives the field in atomic
 units. The slider reports teslas. Series changes can briefly pair equal shells.
 Transition filtering rejects these and the spectrum must tolerate an empty list.
+`ZeemanSpectrumLayout.ts` gives each fine-structure line a panel scaled to the
+largest shift at the cap. `distinctPhotonEnergies` compares shift coefficients,
+not energies, so the count does not depend on the field strength.
 
 **Oscillator.** `OscillatorStates.ts` caches expansions from five-point Gauss–Hermite
 quadrature on each axis, sufficient for products through degree eight. Conjugate

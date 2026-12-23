@@ -11,7 +11,7 @@ import { RADIAL_DISTRIBUTION_CHART_NODE_SETTINGS } from "../../QuantumAtom3DCons
 import {
   DerivedProperty,
   Multilink,
-  type NumberProperty,
+  type Property,
   type TReadOnlyProperty,
   type UnknownMultilink,
 } from "scenerystack/axon";
@@ -63,7 +63,11 @@ export type RadialDistributionChartNodeOptions = NodeOptions & {
   readonly lengthUnitProperty?: TReadOnlyProperty<LengthUnit>;
   readonly summaryProperty: TReadOnlyProperty<OrbitalSummary>;
   readonly maxRadiusProperty: TReadOnlyProperty<number>;
-  readonly probeFractionProperty?: NumberProperty;
+  /** The probe to draw, and where to report the radius under the pointer (null when it leaves). */
+  readonly probe?: {
+    readonly fractionProperty: TReadOnlyProperty<number>;
+    readonly hoverFractionProperty: Property<number | null>;
+  };
 };
 
 export class RadialDistributionChartNode extends Node {
@@ -73,7 +77,7 @@ export class RadialDistributionChartNode extends Node {
     const {
       summaryProperty,
       maxRadiusProperty,
-      probeFractionProperty,
+      probe,
       lengthUnitProperty = DEFAULT_LENGTH_UNIT_PROPERTY,
       ...nodeOptions
     } = options;
@@ -141,7 +145,7 @@ export class RadialDistributionChartNode extends Node {
     super({ children: [title, plotLayer, xAxisLabel], ...nodeOptions });
 
     let probeLink: UnknownMultilink | undefined;
-    if (probeFractionProperty) {
+    if (probe) {
       const cursor = new Line(0, 0, 0, height, {
         stroke: QuantumAtom3DColors.sliceNodeOverlayColorProperty,
         lineDash: [
@@ -151,16 +155,18 @@ export class RadialDistributionChartNode extends Node {
         pickable: false,
       });
       plotLayer.addChild(cursor);
-      probeLink = Multilink.multilink([probeFractionProperty], (fraction) => {
+      probeLink = Multilink.multilink([probe.fractionProperty], (fraction) => {
         cursor.setLine(fraction * width, 0, fraction * width, height);
         cursor.visible = fraction > 0;
       });
       this.addInputListener({
         move: (event) => {
           const point = this.globalToLocalPoint(event.pointer.point);
-          if (point.y >= 0 && point.y <= height && point.x >= 0 && point.x <= width) {
-            probeFractionProperty.value = point.x / width;
-          }
+          const isInside = point.y >= 0 && point.y <= height && point.x >= 0 && point.x <= width;
+          probe.hoverFractionProperty.value = isInside ? point.x / width : null;
+        },
+        exit: () => {
+          probe.hoverFractionProperty.value = null;
         },
       });
     }

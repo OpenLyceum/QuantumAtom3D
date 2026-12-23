@@ -1,8 +1,12 @@
-import { ZEEMAN_LEVELS_SETTINGS } from "../../../QuantumAtom3DConstants.js";
 /** Fine-structure-only hydrogenic Zeeman model, in Hartree atomic units. Hyperfine and Lamb shifts omitted. */
+import { roundSymmetric } from "scenerystack/dot";
+import { ZEEMAN_LEVELS_SETTINGS } from "../../../QuantumAtom3DConstants.js";
 import { FINE_STRUCTURE_CONSTANT as ALPHA } from "../AtomicUnits.js";
 import { hydrogenEnergy } from "../hydrogen/HydrogenExpectations.js";
 import { allowedJ } from "./VectorModel.js";
+
+/** Shift coefficients closer than this are equal; distinct ones differ by simple fractions. */
+const SHIFT_RESOLUTION: number = ZEEMAN_LEVELS_SETTINGS.SHIFT_RESOLUTION;
 
 export type ZeemanMode = "normal" | "anomalous";
 export type ZeemanLevel = {
@@ -115,11 +119,28 @@ export function weakFieldCap(upperN: number, lowerN: number, z: number): number 
   return (ZEEMAN_LEVELS_SETTINGS.MAX_FINE_STRUCTURE_FRACTION * gap) / moment;
 }
 
-/** Coincident transitions are one spectral position; no oscillator-strength model is implied. */
-export function distinctPhotonEnergies(
-  transitions: readonly ZeemanTransition[],
-  tolerance: number = ZEEMAN_LEVELS_SETTINGS.DEFAULT_TOLERANCE,
-): number[] {
-  const energies = transitions.map((transition) => transition.photonEnergy).sort((a, b) => a - b);
-  return energies.filter((value, index) => index === 0 || Math.abs(value - (energies[index - 1] ?? value)) > tolerance);
+/** Photon energy of the transition's fine-structure line, before the field splits it. */
+export function zeroFieldPhotonEnergy(transition: ZeemanTransition): number {
+  return transition.upper.zeroEnergy - transition.lower.zeroEnergy;
+}
+
+/**
+ * One photon energy per spectral position, in increasing order; no oscillator-strength model is implied.
+ * Transitions coincide when they share a fine-structure line and a magnetic shift. Comparing the shift's
+ * coefficient g_u m_u − g_l m_l, not the energies, keeps the count right however weak the field is.
+ */
+export function distinctPhotonEnergies(transitions: readonly ZeemanTransition[]): number[] {
+  const isSplit = transitions.some(
+    ({ upper, lower }) => upper.energy !== upper.zeroEnergy || lower.energy !== lower.zeroEnergy,
+  );
+  const positions = new Map<string, number>();
+  for (const transition of transitions) {
+    const { upper, lower, photonEnergy } = transition;
+    const shift = isSplit ? roundSymmetric((upper.g * upper.m - lower.g * lower.m) / SHIFT_RESOLUTION) : 0;
+    const key = `${zeroFieldPhotonEnergy(transition)},${shift}`;
+    if (!positions.has(key)) {
+      positions.set(key, photonEnergy);
+    }
+  }
+  return [...positions.values()].sort((a, b) => a - b);
 }

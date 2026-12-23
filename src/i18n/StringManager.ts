@@ -109,6 +109,11 @@ export class StringManager {
     return stringProperties.oscillator;
   }
 
+  /** Accessibility strings shared by several screens. */
+  public getCommonA11yStrings() {
+    return stringProperties.a11y.common;
+  }
+
   /** Accessibility strings for the Orbitals screen. */
   public getOrbitalsA11yStrings() {
     return stringProperties.a11y.orbitals;

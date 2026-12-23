@@ -1,23 +1,27 @@
 import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { toFixed } from "scenerystack/dot";
+import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, Line, Node, RichText, VBox } from "scenerystack/scenery";
 import { ArrowNode, PhetFont, ResetAllButton, TimeControlNode } from "scenerystack/scenery-phet";
 import type { ScreenViewOptions } from "scenerystack/sim";
 import { AquaRadioButtonGroup, HSlider } from "scenerystack/sun";
-import { atomicFieldToTesla, atomicTimeToFs, hartreeToEv } from "../../common/model/AtomicUnits.js";
+import { atomicFieldToTesla, hartreeToEv } from "../../common/model/AtomicUnits.js";
 import { distinctPhotonEnergies } from "../../common/model/angular/ZeemanLevels.js";
 import {
   FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,
   FLAT_RESET_ALL_BUTTON_OPTIONS,
 } from "../../common/QuantumAtom3DButtonOptions.js";
 import { QUANTUM_ATOM_3D_SLIDER_OPTIONS } from "../../common/QuantumAtom3DControlOptions.js";
+import { createStateValueTextProperty, valueTextOptions } from "../../common/view/accessibleValueText.js";
 import { createLeftRightSpinner } from "../../common/view/createLeftRightSpinner.js";
+import { formatDuration, formatSignificant } from "../../common/view/formatters.js";
 import { orbitCameraFrame, projectToScreen } from "../../common/view/OrbitCamera.js";
 import { ResponsiveScreenView } from "../../common/view/ResponsiveScreenView.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import QuantumAtom3DColors from "../../QuantumAtom3DColors.js";
 import { ZEEMAN_SCREEN_VIEW_SETTINGS } from "../../QuantumAtom3DConstants.js";
 import type { ZeemanModel } from "../model/ZeemanModel.js";
+import { createTransitionsDescriptionProperty, formatZeemanState } from "./ZeemanDescriptions.js";
 import { polarizationColor, ZeemanDiagramNode } from "./ZeemanDiagramNode.js";
 import { ZeemanScreenSummaryContent } from "./ZeemanScreenSummaryContent.js";
 import { ZeemanSpectrumNode } from "./ZeemanSpectrumNode.js";
@@ -29,6 +33,7 @@ export class ZeemanScreenView extends ResponsiveScreenView {
   public constructor(model: ZeemanModel, options?: ScreenViewOptions) {
     super({ ...options, screenSummaryContent: new ZeemanScreenSummaryContent(model) });
     const strings = StringManager.getInstance().getZeemanStrings();
+    const a11y = StringManager.getInstance().getZeemanA11yStrings();
     const text = (
       value: string | TReadOnlyProperty<string>,
       maxWidth: number = ZEEMAN_SCREEN_VIEW_SETTINGS.DEFAULT_MAX_WIDTH,
@@ -46,12 +51,14 @@ export class ZeemanScreenView extends ResponsiveScreenView {
     subtitle.left = title.left;
     subtitle.top = title.bottom + 5;
     const diagram = new ZeemanDiagramNode(model);
+    diagram.accessibleParagraph = createTransitionsDescriptionProperty(model);
     diagram.left = title.left + 5;
     diagram.top = this.layoutBounds.minY + ZEEMAN_SCREEN_VIEW_SETTINGS.DIAGRAM_TOP;
+    const formatTesla = (field: number) =>
+      formatSignificant(atomicFieldToTesla(field), ZEEMAN_SCREEN_VIEW_SETTINGS.FIELD_VALUE_SIGNIFICANT_FIGURES);
     const fieldValueProperty = new DerivedProperty(
       [model.fieldProperty, model.capProperty, strings.fieldStringProperty],
-      (field, cap, label) =>
-        `${label}: ${atomicFieldToTesla(field).toPrecision(ZEEMAN_SCREEN_VIEW_SETTINGS.FIELD_VALUE_SIGNIFICANT_FIGURES)} T / ${atomicFieldToTesla(cap).toPrecision(ZEEMAN_SCREEN_VIEW_SETTINGS.FIELD_VALUE_SIGNIFICANT_FIGURES)} T`,
+      (field, cap, label) => `${label}: ${formatTesla(field)} T / ${formatTesla(cap)} T`,
     );
     const fieldSlider = new HSlider(model.fieldFractionProperty, model.fieldFractionProperty.range, {
       ...QUANTUM_ATOM_3D_SLIDER_OPTIONS,
@@ -59,6 +66,12 @@ export class ZeemanScreenView extends ResponsiveScreenView {
       accessibleHelpText: strings.capHelpStringProperty,
       keyboardStep: ZEEMAN_SCREEN_VIEW_SETTINGS.FIELD_SLIDER_KEYBOARD_STEP,
       shiftKeyboardStep: ZEEMAN_SCREEN_VIEW_SETTINGS.FIELD_SLIDER_SHIFT_KEYBOARD_STEP,
+      // The field follows the cap as well as the slider, so its text depends on the field itself.
+      ...valueTextOptions(
+        new DerivedProperty([model.fieldProperty, a11y.controls.fieldPatternStringProperty], (field, pattern) =>
+          StringUtils.fillIn(pattern, { value: formatTesla(field) }),
+        ),
+      ),
     });
     model.capProperty.link((cap) => {
       fieldSlider.pdomMapPDOMValue = (value) =>
@@ -80,6 +93,7 @@ export class ZeemanScreenView extends ResponsiveScreenView {
         orientation: "horizontal",
         spacing: ZEEMAN_SCREEN_VIEW_SETTINGS.MODES_SPACING,
         radioButtonOptions: { radius: ZEEMAN_SCREEN_VIEW_SETTINGS.MODES_RADIUS },
+        accessibleName: a11y.controls.modeStringProperty,
       },
     );
     const lines = new AquaRadioButtonGroup(
@@ -93,6 +107,7 @@ export class ZeemanScreenView extends ResponsiveScreenView {
         orientation: "horizontal",
         spacing: ZEEMAN_SCREEN_VIEW_SETTINGS.LINES_SPACING,
         radioButtonOptions: { radius: ZEEMAN_SCREEN_VIEW_SETTINGS.LINES_RADIUS },
+        accessibleName: a11y.controls.seriesStringProperty,
       },
     );
     const directions = new AquaRadioButtonGroup(
@@ -105,14 +120,22 @@ export class ZeemanScreenView extends ResponsiveScreenView {
       {
         spacing: ZEEMAN_SCREEN_VIEW_SETTINGS.DIRECTIONS_SPACING,
         radioButtonOptions: { radius: ZEEMAN_SCREEN_VIEW_SETTINGS.DIRECTIONS_RADIUS },
+        accessibleName: strings.viewStringProperty,
       },
     );
     const spinner = (
       property: typeof model.nuclearChargeProperty,
       range: TReadOnlyProperty<import("scenerystack/dot").Range>,
       name: TReadOnlyProperty<string>,
-      offset = 0,
-    ) => createLeftRightSpinner(property, range, name, { offset });
+      spinnerOptions?: { offset: number; valueTextProperty: TReadOnlyProperty<string> },
+    ) => createLeftRightSpinner(property, range, name, spinnerOptions);
+    const upperStateProperty = createStateValueTextProperty(
+      model.selectedIndexProperty,
+      new DerivedProperty([model.upperLevelsProperty], (levels) => levels.length),
+      new DerivedProperty([model.selectedLevelProperty, model.modeProperty], (level, mode) =>
+        level ? formatZeemanState(level, mode) : "",
+      ),
+    );
     const capLabel = text(strings.capStringProperty);
     capLabel.lineWrap = 335;
     model.modeProperty.link((mode) => {
@@ -143,7 +166,10 @@ export class ZeemanScreenView extends ResponsiveScreenView {
           spacing: ZEEMAN_SCREEN_VIEW_SETTINGS.CONTROL_COLUMN_SPACING,
           children: [
             text(strings.selectedStringProperty),
-            spinner(model.selectedIndexProperty, model.selectedRangeProperty, strings.selectedStringProperty, 1),
+            spinner(model.selectedIndexProperty, model.selectedRangeProperty, strings.selectedStringProperty, {
+              offset: 1,
+              valueTextProperty: upperStateProperty,
+            }),
           ],
         }),
       ],
@@ -184,8 +210,8 @@ export class ZeemanScreenView extends ResponsiveScreenView {
           }),
       ),
     });
-    legend.left = title.left;
-    legend.top = spectrum.bottom + 6;
+    legend.right = spectrum.left + ZEEMAN_SCREEN_VIEW_SETTINGS.SPECTRUM_WIDTH;
+    legend.centerY = spectrumTitle.centerY;
     const periodProperty = new DerivedProperty(
       [model.larmorStatusProperty, strings.periodStringProperty, strings.offStringProperty],
       (status, label, off) => {
@@ -195,10 +221,11 @@ export class ZeemanScreenView extends ResponsiveScreenView {
         if (status.kind === "zeroQ") {
           return `${label}: — (L=0)`;
         }
-        return `${label}: ${atomicTimeToFs(status.period).toPrecision(ZEEMAN_SCREEN_VIEW_SETTINGS.PERIOD_SIGNIFICANT_FIGURES)} fs`;
+        return `${label}: ${formatDuration(status.period)}`;
       },
     );
     const periodLabel = text(periodProperty, ZEEMAN_SCREEN_VIEW_SETTINGS.PERIOD_LABEL_MAX_WIDTH);
+    periodLabel.accessibleParagraph = periodProperty;
     periodLabel.left = controls.left;
     periodLabel.top = this.layoutBounds.minY + ZEEMAN_SCREEN_VIEW_SETTINGS.PERIOD_LABEL_TOP;
     const axis = new Line(0, ZEEMAN_SCREEN_VIEW_SETTINGS.AXIS_START_Y, 0, ZEEMAN_SCREEN_VIEW_SETTINGS.AXIS_END_Y, {
@@ -273,6 +300,7 @@ export class ZeemanScreenView extends ResponsiveScreenView {
       ],
     });
     this.addChild(content);
+    this.pdomPlayAreaNode.pdomOrder = [diagram, periodLabel];
     this.pdomControlAreaNode.pdomOrder = [controls, playback, reset];
     this.setResponsiveContent(content, [
       [title, subtitle, diagram],

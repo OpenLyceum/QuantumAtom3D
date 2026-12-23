@@ -109,8 +109,11 @@
     "stationary": "Densidad estacionaria: los estados ocupados tienen la misma energía.",
     "pair": "Dos primeros estados",
     "allowed": "Transición dipolar permitida (z, Δm = 0)",
-    "allowedTransverse": "Transición dipolar permitida (xy, |Δm| = 1; ⟨z⟩ = 0)",
+    "allowedTransverse": "Transición dipolar permitida (xy, |Δm| = 1)",
     "forbidden": "Transición dipolar prohibida",
+    "zeroMeanZ": "⟨z⟩ = 0",
+    "otherTerms": "Esta regla solo se refiere a los dos primeros estados. Otros términos también contribuyen.",
+    "otherTermsBeat": "Otros términos tienen energías distintas, así que la densidad sigue oscilando.",
     "normalization": "El estado combinado se normaliza automáticamente. Los puntos son muestras de probabilidad, no trayectorias.",
     "meanRadius": "⟨r⟩ ({{unit}})",
     "meanZ": "⟨z⟩ ({{unit}})",
@@ -151,6 +154,8 @@
     "cap": "Campo débil: desplazamiento magnético máximo ≤ 5 % de la menor separación de estructura fina.",
     "capHelp": "El deslizador va de cero al límite indicado. El modo, la línea y la carga cambian ese límite.",
     "spectrum": "Posiciones espectrales (nm)",
+    "spectrumScale": "Bordes del eje: ±{{range}} pm del centro",
+    "spectrumMagnifiedScale": "Bordes: ±{{range}} pm de cada centro; escala ×{{factor}}",
     "period": "Período de Larmor",
     "off": "B = 0: sin precesión de Larmor",
     "note": "Solo posiciones; se omiten intensidades y desplazamientos de Lamb e hiperfinos. Velocidad de precesión ilustrativa."
@@ -167,6 +172,11 @@
     "note": "Columnas: (nᵣ,l,m); filas: (nₓ,nᵧ,n_z). Oscilador SU(3), hidrógeno SO(4). Isosuperficie: aproximadamente 90 %."
   },
   "a11y": {
+    "common": {
+      "renderMode": "Modo de representación 3D",
+      "degreesPattern": "{{value}} grados",
+      "stateSelectorPattern": "{{index}} de {{count}}: {{state}}"
+    },
     "orbitals": {
       "screenSummary": {
         "playArea": "Explora el orbital como volumen, puntos de probabilidad o una isosuperficie del 90 % o 95 %. La gráfica radial comparte un cursor con la vista 3D. La sección muestra el plano de corte seleccionado.",
@@ -174,6 +184,7 @@
         "interactionHint": "Cambia n, l y m para ver cómo cambian el tamaño, la forma y los nodos del orbital. Arrastre o use las flechas para girar. Más y menos ajustan el zoom. Los controles de acimut y elevación también giran la vista."
       },
       "currentDetails": "{{state}} de {{ion}}. Energía {{energy}} electronvoltios. Radio medio {{radius}} {{unit}}. {{radialNodes}} nodos radiales y {{angularNodes}} nodos angulares. {{nodeDetails}}",
+      "readoutsPattern": "Media del radio al cuadrado {{meanSquare}} {{unit}} al cuadrado. Radio cuadrático medio {{rms}} {{unit}}. Radio más probable {{peak}} {{unit}}.",
       "controls": {
         "principal": "Número cuántico principal n",
         "principalHelp": "De 1 a 5. Fija la energía y el tamaño global del orbital.",
@@ -189,7 +200,9 @@
         "coloring": "Color del orbital",
         "complexBasis": "Armónicos esféricos complejos Y l m",
         "realBasis": "Orbitales reales como p x y d x y",
-        "nuclearCharge": "Carga nuclear Z"
+        "nuclearCharge": "Carga nuclear Z",
+        "enclosedFraction": "Probabilidad contenida en la isosuperficie",
+        "detailView": "Vista de detalle"
       },
       "responses": {
         "orbitalUpdatedPattern": "Orbital actualizado: {{details}}"
@@ -202,6 +215,7 @@
         "interactionHint": "Reproduce, pausa o avanza paso a paso. Las flechas giran la vista 3D enfocada; más y menos ajustan el zoom. Los deslizadores permiten el control por teclado."
       },
       "currentDetails": "{{count}} estados distintos ocupados. Tiempo {{time}} femtosegundos. Posición z media {{z}} {{unit}} y radio medio {{r}} {{unit}}.",
+      "pairBeatPattern": "{{pair}}: período de batido {{period}} femtosegundos, frecuencia {{frequency}} petahercios, longitud de onda {{wavelength}} nanómetros",
       "responses": {
         "stateUpdatedPattern": "Superposición actualizada: {{count}} estados ocupados."
       }
@@ -213,6 +227,9 @@
         "interactionHint": "Los vectores ilustran el modelo vectorial cuántico. La velocidad es ilustrativa."
       },
       "currentDetails": "l = {{l}}; m = {{m}}; j = {{j}}; mⱼ = {{mj}}. Magnitudes en ℏ: L={{L}}, S={{S}}, J={{J}}. Producto orbital ΔLₓ ΔLᵧ / ℏ²={{uncertainty}}; un guion indica que no se aplica.",
+      "controls": {
+        "branch": "Momento angular total j"
+      },
       "responses": {
         "spinIncluded": "Espín incluido: momento angular total j y proyección mⱼ activos.",
         "spinExcluded": "Solo momento angular orbital: l y m activos."
@@ -225,6 +242,19 @@
         "interactionHint": "A lo largo del campo solo se ven componentes sigma. El modo anómalo limita el campo al régimen débil indicado."
       },
       "currentDetails": "Campo {{field}} teslas, límite {{cap}} teslas. {{count}} posiciones espectrales distintas. Intervalo de longitudes de onda de {{minimum}} a {{maximum}} nm. Estado superior seleccionado: {{state}}.",
+      "transitions": {
+        "listPattern": "Transiciones desde el nivel superior elegido: {{transitions}}.",
+        "itemPattern": "{{polarization}} a {{state}}",
+        "none": "Ninguna transición visible desde el nivel superior elegido.",
+        "pi": "pi",
+        "sigmaPlus": "sigma más",
+        "sigmaMinus": "sigma menos"
+      },
+      "controls": {
+        "mode": "Modelo Zeeman",
+        "series": "Línea espectral",
+        "fieldPattern": "{{value}} teslas"
+      },
       "responses": {
         "modeNormal": "Desdoblamiento Zeeman normal sin espín activo.",
         "modeAnomalous": "Desdoblamiento Zeeman anómalo con estructura fina activo."
@@ -237,6 +267,9 @@
         "interactionHint": "La intensidad del color representa la magnitud al cuadrado. El coeficiente complejo se lee por separado. Ambas bases describen la misma capa degenerada."
       },
       "currentDetails": "N={{N}}; E={{energy}} ℏω; d={{count}}; {{basis}}. (nₓ,nᵧ,n_z)=({{cart}}); (nᵣ,l,m)=({{sphere}}); ⟨cart|sph⟩={{re}} + ({{im}})i.",
+      "controls": {
+        "basis": "Base mostrada en la vista 3D"
+      },
       "responses": {
         "shellOrBasisUpdatedPattern": "Oscilador actualizado: capa N={{N}}, degeneración {{count}}, base {{basis}}."
       }

@@ -11,7 +11,9 @@ import { ORBITAL_SCENE_SETTINGS } from "../../QuantumAtom3DConstants.js";
  *   - RENDER_STEPS samples spaced 2R/RENDER_STEPS apart, the first offset by a
  *     per-pixel jitter in [0, 1) steps, which hides banding.
  *   - At each sample, a = |ψ|/max|ψ|. The sample's opacity is
- *     1 − exp(−VOLUME_OPACITY_GAIN · a · ds/R), and its colour is the phase
+ *     1 − exp(−VOLUME_OPACITY_GAIN · a · ds/L), where L is the state's own extent
+ *     (or R, if the view is zoomed in further than that), so a state that shrinks
+ *     as 1/Z keeps its optical depth. Its colour is the phase
  *     wheel at arg ψ (phase colouring) or the density ramp at a² (density
  *     colouring). Samples are composited front to back over black.
  *
@@ -36,8 +38,8 @@ const MAX_RENDER_TERMS: number = ORBITAL_SCENE_SETTINGS.MAX_RENDER_TERMS;
 /** Ray-march samples across the sphere's diameter. */
 export const RENDER_STEPS: number = ORBITAL_SCENE_SETTINGS.RENDER_STEPS;
 
-/** Optical depth per unit amplitude across one sphere radius. */
-export const VOLUME_OPACITY_GAIN: number = ORBITAL_SCENE_SETTINGS.VOLUME_OPACITY_GAIN;
+/** Optical depth per unit amplitude across one state extent. */
+const VOLUME_OPACITY_GAIN: number = ORBITAL_SCENE_SETTINGS.VOLUME_OPACITY_GAIN;
 
 /** Six vec4s, sixteen terms of two vec4s, then seven render/overlay vec4s (720 bytes). */
 export const PARAMS_BYTES = 13 * 16 + MAX_RENDER_TERMS * 2 * 16;
@@ -47,6 +49,8 @@ type OrbitalColoring = "phase" | "density";
 export type OrbitalScene = {
   readonly family?: "hydrogen" | "oscillator";
   readonly opacityGain?: number;
+  /** Radius holding nearly all of the state, in a0; it follows 1/Z but not the zoom. Defaults to `radius`. */
+  readonly stateExtent?: number;
   readonly nodes?: NodalSurfaceSet;
   readonly cuttingPlane?: { readonly normal: Point3; readonly offset: number };
   readonly overlayColor?: Point3;
@@ -62,6 +66,15 @@ export type OrbitalScene = {
   readonly coloring: OrbitalColoring;
   readonly phaseColormap: PhaseColormap;
 };
+
+/**
+ * Optical depth per unit amplitude across one sphere radius R. The opacity is set by the state's own
+ * extent, so shrinking the state inside a fixed view does not make it fade.
+ */
+export function opacityPerRadius(scene: OrbitalScene): number {
+  const length = Math.min(scene.radius, scene.stateExtent ?? scene.radius);
+  return ((scene.opacityGain ?? VOLUME_OPACITY_GAIN) * scene.radius) / length;
+}
 
 /** A per-pixel offset in [0, 1), from an integer hash that gives identical results in TypeScript and WGSL. */
 export function pixelJitter(px: number, py: number): number {
@@ -89,7 +102,7 @@ export function packParams(scene: OrbitalScene, frame: CameraFrame, resolution: 
     [
       scene.family === "oscillator" ? 1 : scene.nuclearCharge,
       scene.inversePeakAmplitude,
-      scene.opacityGain ?? VOLUME_OPACITY_GAIN,
+      opacityPerRadius(scene),
       scene.radius,
     ],
     12,

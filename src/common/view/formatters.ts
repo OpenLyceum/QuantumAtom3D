@@ -7,9 +7,9 @@ import { FORMATTERS_SETTINGS } from "../../QuantumAtom3DConstants.js";
  * to show.
  */
 
-import { toFixed } from "scenerystack/dot";
+import { roundSymmetric, toFixed } from "scenerystack/dot";
 import type { LengthUnit } from "../../preferences/QuantumAtom3DPreferencesModel.js";
-import { bohrToPm, hartreeToEv } from "../model/AtomicUnits.js";
+import { atomicTimeToFs, bohrToPm, hartreeToEv } from "../model/AtomicUnits.js";
 
 /** Digits after the point for lengths in a0 and energies in eV. */
 const LENGTH_DECIMALS: number = FORMATTERS_SETTINGS.LENGTH_DECIMALS;
@@ -36,6 +36,41 @@ export function formatLength(length: number, unit: LengthUnit = "a0", power = 1)
 /** Unit symbol shared by charts, readouts and accessible summaries. */
 export function lengthUnitSymbol(unit: LengthUnit): string {
   return unit === "pm" ? "pm" : "a₀";
+}
+
+/** `digits` significant figures in plain notation; toPrecision would switch to "1.429e+5". */
+export function formatSignificant(value: number, digits: number): string {
+  if (value === 0) {
+    return "0";
+  }
+  // Read the exponent after rounding, so 0.99999 has the digits of 1.
+  const exponent = Number(value.toExponential(digits - 1).split("e")[1]);
+  return toFixed(value, Math.max(0, digits - 1 - exponent));
+}
+
+/** Decimal places that keep two values `difference` apart distinct when both are printed. */
+export function decimalPlacesFor(difference: number): number {
+  const DEFAULT: number = FORMATTERS_SETTINGS.WAVELENGTH_DECIMALS;
+  return difference > 0 ? Math.max(DEFAULT, 1 - Math.floor(Math.log10(difference))) : DEFAULT;
+}
+
+/** Durations step up through these units, each 1000 times the last. */
+const DURATION_UNITS = ["fs", "ps", "ns", "µs", "ms", "s"] as const;
+
+/** A duration in atomic time units, in the SI unit that suits its size (e.g. "142.9 ps"). */
+export function formatDuration(time: number): string {
+  let value = atomicTimeToFs(time);
+  let index = 0;
+  while (Math.abs(value) >= 1000 && index < DURATION_UNITS.length - 1) {
+    value /= 1000;
+    index++;
+  }
+  return `${formatSignificant(value, FORMATTERS_SETTINGS.DURATION_SIGNIFICANT_FIGURES)} ${DURATION_UNITS[index]}`;
+}
+
+/** An angle in radians as a whole number of degrees, for speech. */
+export function formatWholeDegrees(angle: number): string {
+  return `${roundSymmetric((angle * 180) / Math.PI)}`;
 }
 
 /** A list of angles in radians, shown in degrees (e.g. "54.7°, 125.3°"). */

@@ -109,8 +109,11 @@
     "stationary": "Stationary density: all occupied states share one energy.",
     "pair": "First two states",
     "allowed": "Electric-dipole allowed (z, Δm = 0)",
-    "allowedTransverse": "Electric-dipole allowed (xy, |Δm| = 1; ⟨z⟩ = 0)",
+    "allowedTransverse": "Electric-dipole allowed (xy, |Δm| = 1)",
     "forbidden": "Electric-dipole forbidden",
+    "zeroMeanZ": "⟨z⟩ = 0",
+    "otherTerms": "This rule covers only the first two states. Other terms also contribute.",
+    "otherTermsBeat": "Other terms have different energies, so the density still beats.",
     "normalization": "The combined state is normalized automatically. Dots are probability samples, not trajectories.",
     "meanRadius": "⟨r⟩ ({{unit}})",
     "meanZ": "⟨z⟩ ({{unit}})",
@@ -151,6 +154,8 @@
     "cap": "Weak-field cap: largest magnetic shift ≤ 5% of the smallest fine-structure gap.",
     "capHelp": "The slider spans zero to the labelled cap. Changing mode, line or charge changes that cap.",
     "spectrum": "Spectral positions (nm)",
+    "spectrumScale": "Axis edges: ±{{range}} pm from the centre",
+    "spectrumMagnifiedScale": "Panel edges: ±{{range}} pm from each centre; scale ×{{factor}}",
     "period": "Larmor period",
     "off": "B = 0: no Larmor precession",
     "note": "Line positions only; intensities, Lamb and hyperfine shifts omitted. Precession animation speed is illustrative."
@@ -167,6 +172,11 @@
     "note": "Columns: (nᵣ,l,m); rows: (nₓ,nᵧ,n_z). Oscillator SU(3), hydrogen SO(4). Isosurface: approximately 90%."
   },
   "a11y": {
+    "common": {
+      "renderMode": "3D rendering mode",
+      "degreesPattern": "{{value}} degrees",
+      "stateSelectorPattern": "{{index}} of {{count}}: {{state}}"
+    },
     "orbitals": {
       "screenSummary": {
         "playArea": "Explore the orbital as a volume, probability dots, or a 90% or 95% isosurface. The radial chart shares a probe with the 3D view. The cross-section shows the selected cutting plane.",
@@ -174,6 +184,7 @@
         "interactionHint": "Change n, l and m to see how the orbital's size, shape and nodes change. Drag or use the arrow keys to rotate. Plus and minus zoom. Azimuth and elevation sliders also rotate the view."
       },
       "currentDetails": "{{state}} of {{ion}}. Energy {{energy}} electronvolts. Mean radius {{radius}} {{unit}}. {{radialNodes}} radial nodes and {{angularNodes}} angular nodes. {{nodeDetails}}",
+      "readoutsPattern": "Mean square radius {{meanSquare}} {{unit}} squared. Root-mean-square radius {{rms}} {{unit}}. Most probable radius {{peak}} {{unit}}.",
       "controls": {
         "principal": "Principal quantum number n",
         "principalHelp": "From 1 to 5. Sets the energy and the overall size of the orbital.",
@@ -189,7 +200,9 @@
         "coloring": "Orbital colouring",
         "complexBasis": "Complex spherical harmonics Y l m",
         "realBasis": "Real orbitals such as p x and d x y",
-        "nuclearCharge": "Nuclear charge Z"
+        "nuclearCharge": "Nuclear charge Z",
+        "enclosedFraction": "Probability enclosed by the isosurface",
+        "detailView": "Detail view"
       },
       "responses": {
         "orbitalUpdatedPattern": "Orbital updated: {{details}}"
@@ -202,6 +215,7 @@
         "interactionHint": "Play, pause or step through time. Arrow keys rotate the focused 3D view; plus and minus zoom. Sliders provide keyboard equivalents."
       },
       "currentDetails": "{{count}} distinct occupied states. Time {{time}} femtoseconds. Mean z {{z}} {{unit}} and mean radius {{r}} {{unit}}.",
+      "pairBeatPattern": "{{pair}}: beat period {{period}} femtoseconds, frequency {{frequency}} petahertz, wavelength {{wavelength}} nanometres",
       "responses": {
         "stateUpdatedPattern": "Superposition updated: {{count}} occupied states."
       }
@@ -213,6 +227,9 @@
         "interactionHint": "The vectors are a quantum vector-model illustration. Precession speed is illustrative."
       },
       "currentDetails": "l = {{l}}; m = {{m}}; j = {{j}}; mⱼ = {{mj}}. Magnitudes in ℏ: L={{L}}, S={{S}}, J={{J}}. Orbital ΔLₓ ΔLᵧ / ℏ²={{uncertainty}}; a dash means not applicable.",
+      "controls": {
+        "branch": "Total angular momentum j"
+      },
       "responses": {
         "spinIncluded": "Spin included: total angular momentum j and projection mⱼ active.",
         "spinExcluded": "Orbital angular momentum only: l and m active."
@@ -225,6 +242,19 @@
         "interactionHint": "Along the magnetic field, only sigma components are visible. The anomalous mode restricts the field to its labelled weak-field cap."
       },
       "currentDetails": "Field {{field}} tesla, cap {{cap}} tesla. {{count}} distinct spectral positions. Wavelength range {{minimum}} to {{maximum}} nm. Selected upper state: {{state}}.",
+      "transitions": {
+        "listPattern": "Transitions from the selected upper level: {{transitions}}.",
+        "itemPattern": "{{polarization}} to {{state}}",
+        "none": "No visible transition from the selected upper level.",
+        "pi": "pi",
+        "sigmaPlus": "sigma plus",
+        "sigmaMinus": "sigma minus"
+      },
+      "controls": {
+        "mode": "Zeeman model",
+        "series": "Spectral line",
+        "fieldPattern": "{{value}} tesla"
+      },
       "responses": {
         "modeNormal": "Normal spinless Zeeman splitting active.",
         "modeAnomalous": "Anomalous fine-structure Zeeman splitting active."
@@ -237,6 +267,9 @@
         "interactionHint": "The overlap matrix uses colour strength for squared magnitude. The complex coefficient is read separately. The two bases span the same degenerate energy shell."
       },
       "currentDetails": "N={{N}}; E={{energy}} ℏω; d={{count}}; {{basis}}. (nₓ,nᵧ,n_z)=({{cart}}); (nᵣ,l,m)=({{sphere}}); ⟨cart|sph⟩={{re}} + ({{im}})i.",
+      "controls": {
+        "basis": "Basis shown in the 3D view"
+      },
       "responses": {
         "shellOrBasisUpdatedPattern": "Oscillator updated: shell N={{N}}, degeneracy {{count}}, {{basis}} basis."
       }

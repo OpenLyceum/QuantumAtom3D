@@ -35,7 +35,7 @@ struct Params {
   right: vec4<f32>,
   up: vec4<f32>,
   forward: vec4<f32>,
-  scene: vec4<f32>,   // Z, 1/max|ψ|, opacity gain, sphere radius
+  scene: vec4<f32>,   // Z, 1/max|ψ|, opacity per sphere radius, sphere radius
   view: vec4<f32>,    // view half-height, resolution, steps, term count
   flags: vec4<u32>,   // coloring (0 phase, 1 density), unused ×3
   terms: array<Term, MAX_TERMS>,

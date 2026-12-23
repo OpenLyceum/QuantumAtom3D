@@ -64,7 +64,10 @@ Each screen ships PDOM names, a `*ScreenSummaryContent`, and a `*KeyboardHelpCon
 `zeeman`, `oscillator`), exposed through `StringManager.get<Screen>A11yStrings()`.
 
 - Keep the 3D viewport keyboard-operable: arrows orbit and +/− zoom.
-- The cutting-plane handle shares its offset with the slice slider; radial hover shares a probe slider.
+- The cutting-plane handle shares its offset with the slice slider; radial hover shares a probe with its slider
+  (`displayedProbeFractionProperty`) but must not change the slider's value.
+- Give a slider or spinner whose raw value means little (radians, a fraction, a list index) spoken text from
+  `common/view/accessibleValueText.ts`, and give every radio group an `accessibleName`.
 - Node overlays are analytic ray events; maintain CPU/WGSL parity when changing their intersections.
 - `Params` occupies 720 bytes. The dot pass composites foreground surfaces per fragment.
 - Give every pointer gesture in 3D a slider equivalent.

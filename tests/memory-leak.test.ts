@@ -112,7 +112,10 @@ describeDisposalLeaks([
       new RadialDistributionChartNode(240, 140, {
         summaryProperty: viewportModel.summaryProperty,
         maxRadiusProperty: viewportModel.viewHalfWidthProperty,
-        probeFractionProperty: viewportModel.probeFractionProperty,
+        probe: {
+          fractionProperty: viewportModel.displayedProbeFractionProperty,
+          hoverFractionProperty: viewportModel.hoverProbeFractionProperty,
+        },
       }),
     keepAlive: () => [viewportModel],
   },

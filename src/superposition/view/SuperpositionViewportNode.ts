@@ -120,6 +120,7 @@ export class SuperpositionViewportNode extends InteractiveOrbitalCanvas {
         nuclearCharge: charge,
         inversePeakAmplitude: this.inversePeak,
         radius: model.viewHalfWidthProperty.value,
+        stateExtent: model.stateExtentProperty.value,
         coloring: model.coloringProperty.value,
         phaseColormap: this.palette.value,
         mode: mode === "isosurface" && this.surface.level === 0 ? "volume" : mode,

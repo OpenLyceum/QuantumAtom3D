@@ -108,6 +108,17 @@ describe("coherent hydrogenic states", () => {
       expect(positionExpectations(evolveTerms(SUPERPOSITION_PRESETS.rotating, 1, time), 1).z).toBe(0);
     }
   });
+  it("does not let the leading pair speak for a state with more terms", () => {
+    const term = (n: number, l: number, m: number): OrbitalTerm => ({ n, l, m, re: 1, im: 0 });
+    // The pair 1s + 2p(m=1) has ⟨z⟩ = 0, but the third term makes ⟨z⟩ oscillate.
+    const mixed = normalizeTerms([term(1, 0, 0), term(2, 1, 1), term(2, 1, 0)]);
+    expect(superpositionDynamics(mixed, 1)).toMatchObject({ dipolePolarization: "xy", hasOtherTerms: true });
+    expect(Math.abs(positionExpectations(mixed, 1).z)).toBeGreaterThan(0.4);
+    // The pair 2s + 2p₀ is degenerate, but 3d₀ makes the density beat.
+    const degeneratePair = normalizeTerms([term(2, 0, 0), term(2, 1, 0), term(3, 2, 0)]);
+    expect(superpositionDynamics(degeneratePair, 1)).toEqual({ kind: "degenerate" });
+    expect(superpositionDynamics(SUPERPOSITION_PRESETS.rotating, 1)).toMatchObject({ hasOtherTerms: false });
+  });
   it("playback pauses, single-step advances, and reset restores the dipole state", () => {
     const model = new SuperpositionModel();
     model.step(1);

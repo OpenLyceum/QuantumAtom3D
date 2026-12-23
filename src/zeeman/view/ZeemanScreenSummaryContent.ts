@@ -5,9 +5,11 @@ import { Utterance } from "scenerystack/utterance-queue";
 import { atomicFieldToTesla, wavelengthNmForEnergy } from "../../common/model/AtomicUnits.js";
 import { distinctPhotonEnergies } from "../../common/model/angular/ZeemanLevels.js";
 import { DisposableScreenSummaryContent } from "../../common/view/DisposableScreenSummaryContent.js";
+import { decimalPlacesFor, formatSignificant } from "../../common/view/formatters.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import { ZEEMAN_SCREEN_SUMMARY_CONTENT_SETTINGS } from "../../QuantumAtom3DConstants.js";
 import type { ZeemanModel } from "../model/ZeemanModel.js";
+import { formatZeemanState } from "./ZeemanDescriptions.js";
 export class ZeemanScreenSummaryContent extends DisposableScreenSummaryContent {
   public constructor(model: ZeemanModel) {
     const s = StringManager.getInstance().getZeemanA11yStrings();
@@ -24,22 +26,23 @@ export class ZeemanScreenSummaryContent extends DisposableScreenSummaryContent {
       (field, cap, transitions, pattern, levels, index, mode) => {
         const selected = levels[index];
         const wavelengths = transitions.map((t) => wavelengthNmForEnergy(t.photonEnergy));
+        const minimum = Math.min(...wavelengths);
+        const maximum = Math.max(...wavelengths);
+        const decimalPlaces = decimalPlacesFor(maximum - minimum);
         return StringUtils.fillIn(pattern, {
-          field: atomicFieldToTesla(field).toPrecision(
+          field: formatSignificant(
+            atomicFieldToTesla(field),
             ZEEMAN_SCREEN_SUMMARY_CONTENT_SETTINGS.DETAILS_SIGNIFICANT_FIGURES,
           ),
-          cap: atomicFieldToTesla(cap).toPrecision(ZEEMAN_SCREEN_SUMMARY_CONTENT_SETTINGS.DETAILS_SIGNIFICANT_FIGURES),
+          cap: formatSignificant(
+            atomicFieldToTesla(cap),
+            ZEEMAN_SCREEN_SUMMARY_CONTENT_SETTINGS.DETAILS_SIGNIFICANT_FIGURES,
+          ),
           count: distinctPhotonEnergies(transitions).length,
-          minimum:
-            wavelengths.length > 0
-              ? toFixed(Math.min(...wavelengths), ZEEMAN_SCREEN_SUMMARY_CONTENT_SETTINGS.DETAILS_DECIMAL_PLACES)
-              : "—",
-          maximum:
-            wavelengths.length > 0
-              ? toFixed(Math.max(...wavelengths), ZEEMAN_SCREEN_SUMMARY_CONTENT_SETTINGS.DETAILS_DECIMAL_PLACES)
-              : "—",
+          minimum: wavelengths.length > 0 ? toFixed(minimum, decimalPlaces) : "—",
+          maximum: wavelengths.length > 0 ? toFixed(maximum, decimalPlaces) : "—",
           state: selected
-            ? `n=${selected.n}, l=${selected.l}, m=${selected.m}${mode === "anomalous" ? `, j=${selected.j}, g=${toFixed(selected.g, ZEEMAN_SCREEN_SUMMARY_CONTENT_SETTINGS.G_FACTOR_DECIMAL_PLACES)}` : ""}`
+            ? `n = ${selected.n}, ${formatZeemanState(selected, mode)}${mode === "anomalous" ? `, g = ${toFixed(selected.g, ZEEMAN_SCREEN_SUMMARY_CONTENT_SETTINGS.G_FACTOR_DECIMAL_PLACES)}` : ""}`
             : "—",
         });
       },
